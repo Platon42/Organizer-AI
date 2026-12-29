@@ -453,7 +453,7 @@ fn test_build_execute_undo_redo_plan_with_exif_and_rules() {
     let f_jpg_exif = env.write_file("inbox/trip.jpg", &jpeg_bytes);
     let f_png_no_exif = env.write_file("inbox/plain.png", b"not-a-jpeg");
     // 已在目标位置 → skip
-    let f_already = env.write_file("organized/文档/文本/note.txt", b"already");
+    let f_already = env.write_file("organized/Documents/Text/note.txt", b"already");
 
     let custom_rules = vec![CustomRule {
         id: 1,
@@ -546,9 +546,9 @@ fn test_build_execute_undo_redo_plan_with_exif_and_rules() {
     assert_eq!(exec_resp.results.len(), 6);
     assert!(exec_resp.results.iter().all(|r| r.ok));
     assert!(!f_pdf.exists());
-    assert!(target_root.join("文档/PDF/spec.pdf").exists());
-    assert!(target_root.join("文档/PDF/spec (1).pdf").exists());
-    assert!(target_root.join("图片/2023/trip.jpg").exists());
+    assert!(target_root.join("Documents/PDF/spec.pdf").exists());
+    assert!(target_root.join("Documents/PDF/spec (1).pdf").exists());
+    assert!(target_root.join("Images/2023/trip.jpg").exists());
 
     // 撤销批次
     let undo_resp = undo_batch(&exec_resp.batch_id, &env.user_repo);
@@ -557,15 +557,15 @@ fn test_build_execute_undo_redo_plan_with_exif_and_rules() {
     assert!(f_pdf.exists());
     assert!(f_dup_name.exists());
     assert!(f_jpg_exif.exists());
-    assert!(!target_root.join("文档/PDF/spec.pdf").exists());
+    assert!(!target_root.join("Documents/PDF/spec.pdf").exists());
 
     // 重做批次
     let redo_resp = redo_batch(&exec_resp.batch_id, &env.user_repo);
     assert_eq!(redo_resp.redone, 6);
     assert_eq!(redo_resp.failed, 0);
     assert!(!f_pdf.exists());
-    assert!(target_root.join("文档/PDF/spec.pdf").exists());
-    assert!(target_root.join("图片/2023/trip.jpg").exists());
+    assert!(target_root.join("Documents/PDF/spec.pdf").exists());
+    assert!(target_root.join("Images/2023/trip.jpg").exists());
 
     // outbox 应累计 6(exec) + 6(undo) + 6(redo) = 18 条 path_moved
     let outbox = env.user_repo.list_pending_outbox(0, 100).unwrap();

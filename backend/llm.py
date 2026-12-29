@@ -25,22 +25,22 @@ def _cloud_models(url):
 LMSTUDIO_BASE = "http://127.0.0.1:1234/v1"
 STRATA_BASE = "http://127.0.0.1:8080/v1"
 API_PRESETS = [
-    {"label": "LM Studio（本机）", "value": LMSTUDIO_BASE, "local": True,
+    {"label": "LM Studio", "value": LMSTUDIO_BASE, "local": True,
      "models": []},
-    {"label": "Strata（本机）", "value": STRATA_BASE, "local": True,
+    {"label": "Strata", "value": STRATA_BASE, "local": True,
      "no_embeddings": True, "models": []},
     # 各家模型 id 随版本漂移，预设只填地址，模型走「拉取模型列表」从服务端取真实 id
-    {"label": "小米 MiMo", "value": "https://api.xiaomimimo.com/v1",
+    {"label": "Xiaomi MiMo", "value": "https://api.xiaomimimo.com/v1",
      "models": []},
     {"label": "DeepSeek", "value": "https://api.deepseek.com/v1",
      "models": _cloud_models("https://api.deepseek.com/v1")},
-    {"label": "智谱 GLM", "value": "https://open.bigmodel.cn/api/paas/v4",
+    {"label": "Zhipu GLM", "value": "https://open.bigmodel.cn/api/paas/v4",
      "models": _cloud_models("https://open.bigmodel.cn/api/paas/v4")},
     {"label": "Kimi / Moonshot", "value": "https://api.moonshot.cn/v1",
      "models": _cloud_models("https://api.moonshot.cn/v1")},
-    {"label": "通义千问", "value": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    {"label": "Qwen", "value": "https://dashscope.aliyuncs.com/compatible-mode/v1",
      "models": _cloud_models("https://dashscope.aliyuncs.com/compatible-mode/v1")},
-    {"label": "硅基流动", "value": "https://api.siliconflow.cn/v1",
+    {"label": "SiliconFlow", "value": "https://api.siliconflow.cn/v1",
      "models": _cloud_models("https://api.siliconflow.cn/v1")},
     {"label": "OpenRouter", "value": "https://openrouter.ai/api/v1",
      "models": _cloud_models("https://openrouter.ai/api/v1")},

@@ -503,6 +503,30 @@ pub fn classify_by_builtin_ext(ext: &str) -> Option<(&'static str, &'static str)
 /// 生成整理计划（预览数据）及按类别汇总统计（对齐 `backend/core/planner.py`）。
 ///
 /// 分类优先级：`category_map` 显式覆盖 > `ai_category` > `custom_rules` > 内置规则 > `"其他"`。
+fn folder_label(id: &str) -> &str {
+    match id {
+        "文档" => "Documents",
+        "图片" => "Images",
+        "视频" => "Video",
+        "音频" => "Audio",
+        "压缩包" => "Archives",
+        "安装包" => "Installers",
+        "代码" => "Code",
+        "数据" => "Data",
+        "字体" => "Fonts",
+        "其他" => "Other",
+        "快捷方式" => "Shortcuts",
+        "思维导图" => "Mind maps",
+        "文本" => "Text",
+        "日志" => "Logs",
+        "电子书" => "E-books",
+        "笔记" => "Notes",
+        "配置" => "Settings",
+        "未知年份" => "Unknown year",
+        _ => id,
+    }
+}
+
 pub fn build_plan(
     files: &[PlanFileInput],
     target_root: impl AsRef<Path>,
@@ -553,9 +577,9 @@ pub fn build_plan(
         }
 
         let mut dst_buf = PathBuf::from(root);
-        dst_buf.push(&cat);
+        dst_buf.push(folder_label(&cat));
         if !sub.is_empty() {
-            dst_buf.push(&sub);
+            dst_buf.push(folder_label(&sub));
         }
         dst_buf.push(&fi.name);
 

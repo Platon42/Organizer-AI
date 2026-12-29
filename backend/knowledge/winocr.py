@@ -13,7 +13,7 @@ import re
 import threading
 
 # 引擎语言优先级：简中最常用，回退英文，再回退任意可用语言
-_PREF = ("zh-Hans-CN", "zh-Hant-CN", "zh", "en-US")
+_PREF = ("ru-RU", "ru", "en-US")
 _engine = None          # 缓存的 OcrEngine
 _engine_lock = threading.Lock()
 _loop = None            # WinRT 异步调用专用的常驻事件循环（daemon 线程）

@@ -532,7 +532,12 @@ fn handle_export_csv(ctx: &CatalogContext, args: &[Value]) -> Result<Value, Stri
 
     let mut out = String::with_capacity(resp.items.len() * 96 + 64);
     out.push('\u{FEFF}');
-    out.push_str("路径,文件名,扩展名,类别,大小(B),修改时间,标签\r\n");
+    let ru = ctx.user_repo.get_setting("ui_lang").ok().flatten().as_deref() == Some("ru");
+    out.push_str(if ru {
+        "Путь,Имя,Расширение,Категория,Байты,Изменён,Метки\r\n"
+    } else {
+        "Path,Name,Extension,Category,Bytes,Modified,Tags\r\n"
+    });
 
     for it in &resp.items {
         let ts = format_epoch_utc_minute(it.mtime);
@@ -542,7 +547,19 @@ fn handle_export_csv(ctx: &CatalogContext, args: &[Value]) -> Result<Value, Stri
             it.path.as_str(),
             it.name.as_str(),
             it.ext.as_str(),
-            it.category.as_str(),
+            match it.category.as_str() {
+                "文档" => if ru { "Документы" } else { "Documents" },
+                "图片" => if ru { "Изображения" } else { "Images" },
+                "视频" => if ru { "Видео" } else { "Video" },
+                "音频" => if ru { "Аудио" } else { "Audio" },
+                "压缩包" => if ru { "Архивы" } else { "Archives" },
+                "安装包" => if ru { "Установщики" } else { "Installers" },
+                "代码" => if ru { "Код" } else { "Code" },
+                "数据" => if ru { "Данные" } else { "Data" },
+                "字体" => if ru { "Шрифты" } else { "Fonts" },
+                "其他" => if ru { "Прочее" } else { "Other" },
+                other => other,
+            },
             size_s.as_str(),
             ts.as_str(),
             tags_s,

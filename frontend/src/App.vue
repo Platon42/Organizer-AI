@@ -4,7 +4,7 @@ import {
   NConfigProvider, NMessageProvider, NLayout, NLayoutSider, NLayoutContent,
   NMenu, NText, NButton, NIcon, NDropdown, NModal, NSpace, NAlert, NProgress,
   NRadioGroup, NRadioButton, NCheckbox,
-  zhCN, dateZhCN, enUS, dateEnUS, ruRU, dateRuRU, darkTheme,
+  enUS, dateEnUS, ruRU, dateRuRU, darkTheme,
 } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import { HomeOutline, FolderOpenOutline, BookOutline, SettingsOutline, ImagesOutline } from '@vicons/ionicons5'
@@ -24,8 +24,8 @@ const collapsed = ref(false)
 
 // 界面语言：naive-ui 自带组件（日期、空状态等）跟着一起切
 const { t, locale } = useI18n()
-const naiveLocale = computed(() => ({ en: enUS, ru: ruRU, 'zh-CN': zhCN })[locale.value])
-const naiveDateLocale = computed(() => ({ en: dateEnUS, ru: dateRuRU, 'zh-CN': dateZhCN })[locale.value])
+const naiveLocale = computed(() => ({ en: enUS, ru: ruRU })[locale.value])
+const naiveDateLocale = computed(() => ({ en: dateEnUS, ru: dateRuRU })[locale.value])
 
 // 侧栏版本号：从后端读取（不再硬编码，避免发版忘改）
 import { api, on, migrationStatus } from './lib/bridge'
@@ -45,7 +45,8 @@ const naiveTheme = computed(() => (themeDef.value.dark ? darkTheme : null))
 function loadUiState() {
   return api('get_ui_state').then(({ state, migrating }) => {
     if (migrating || !state) return
-    if (state.lang) setLocale(state.lang, false)
+    const saved = ['ru', 'en'].includes(state.lang)
+    setLocale(saved ? state.lang : locale.value, !saved)
     if (state.theme) themeKey.value = state.theme
     if (state.last_view && _VIEWS.includes(state.last_view)) view.value = state.last_view
     if (state.sider_collapsed != null) collapsed.value = state.sider_collapsed === '1'
@@ -272,7 +273,7 @@ const menuOptions = computed(() => ([
 ]))
 
 // 标题栏面包屑：当前页面名
-const viewLabel = computed(() => _VIEWS.includes(view.value) ? t('nav.' + view.value) : 'FileButler')
+const viewLabel = computed(() => _VIEWS.includes(view.value) ? t('nav.' + view.value) : 'Organizer AI')
 
 const components = { dashboard: Dashboard, files: Files, organizer: Organizer, knowledge: Knowledge, settings: Settings }
 
@@ -297,7 +298,7 @@ function onGotoView(e) {
 }
 watch(view, () => { viewError.value = '' })
 onErrorCaptured((err, _instance, info) => {
-  console.error('[FileButler View Boundary]', info, err)
+  console.error('[Organizer AI View Boundary]', info, err)
   viewError.value = String(err?.message || err || 'Unknown error').slice(0, 200)
   return false
 })
@@ -343,6 +344,10 @@ window.__fbSendToIngest = (names) => {
             <span class="fb-tb-crumb">{{ viewLabel }}</span>
           </div>
           <div class="fb-tb-right" @mousedown.stop>
+            <div class="fb-locale" role="group" :aria-label="t('lang.label')">
+              <button v-for="code in ['ru', 'en']" :key="code" :aria-pressed="locale === code"
+                :title="t('lang.' + code)" @click="setLocale(code)">{{ code.toUpperCase() }}</button>
+            </div>
             <n-dropdown :value="themeKey" :options="themeOptions" :render-label="renderThemeLabel"
               trigger="click" :show-arrow="false" @select="(k) => setTheme(k)">
               <button class="fb-tb-btn" :title="t('theme.label')">
@@ -386,9 +391,9 @@ window.__fbSendToIngest = (names) => {
             @expand="collapsed = false"
           >
             <div class="fb-brand">
-              <img :src="logoUrl" class="fb-logo-img" alt="FileButler" />
+              <img :src="logoUrl" class="fb-logo-img" alt="Organizer AI" />
               <div v-if="!collapsed">
-                <div class="fb-brand-name">FileButler</div>
+                <div class="fb-brand-name">Organizer AI</div>
                 <div class="fb-brand-sub">{{ t('brand.tagline') }}</div>
               </div>
             </div>

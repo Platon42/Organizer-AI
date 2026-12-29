@@ -1,4 +1,4 @@
-<p align="right"><a href="ORGANIZER-RU.md">Русский · Organizer AI</a> · <b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="right"><a href="ORGANIZER-RU.md">Русский · Organizer AI</a> · <b>English</b></p>
 
 **Organizer AI** is a fork of FileButler. See the [Windows quick start](ORGANIZER-RU.md) for smart organization, model profiles and an isolated launch. The original FileButler downloads below do not include these additions.
 
@@ -77,7 +77,7 @@ Search, preview, organizing and deduplication **do not depend on AI** — they k
 ### 🔍 Finding files — more than filename matching
 
 - **Automatic cataloging (read-only)**: scans your user folders — Desktop / Documents / Downloads / Pictures / Videos / Music — on startup, watches for changes in the background, new files become searchable within seconds
-- **Search syntax**: `ext:pdf`, `size:>100mb`, `dm:week`, `path:Desktop`, `path:"D:\Project Files"`, `cat:图片`, freely combined with keywords — `path:` matches the real on-disk path (wrap paths containing spaces in quotes; Windows user folders are literally named `Desktop`, and unlike `dm:`/`cat:` it takes no translated values). Long tokens go through an FTS5 full-text index, with pinyin and pinyin-initials matching for Chinese filenames (`baogao`, `bg` → 报告), sortable by relevance. Date keywords accept English (`today` / `week` / `month` / `year`) or Chinese (`本周` / `本月`); `cat:` values are the backend's fixed Chinese labels (`图片`, `文档`, …) in either UI language — the category tags shown in the list are display-only translations
+- **Search syntax** — combine keywords with `ext:pdf`, `size:>100mb`, `dm:week`, or `path:Desktop`. Pick categories using the translated filters.
 - **Real capture dates for photos**: date filters prefer EXIF capture time, so copying or reorganizing files never scrambles a photo timeline; files without EXIF fall back to modified time. iPhone HEIC works too — thumbnails, full-size preview, capture date and similar-image detection
 - **Natural-language search (zero-model + optional vector/AI)**: queries like "last week's PDF budget proposal", "invoice from yesterday", or "videos over 100MB" are parsed locally in milliseconds and pushed across filename, body text, knowledge base and image results, with editable condition chips and optional AI-assisted query breakdown
 - **Semantic image search + OCR**: supports built-in lightweight image search (Chinese-CLIP ONNX with hubness debiasing and small-icon noise filtering) or a vision model (qwen2.5vl) for captions and text transcription; without a vision model it degrades to built-in Windows OCR (off by default; enable it in Settings). Built-in ONNX models follow the Ollama model directory by default and support custom locations with lossless migration
@@ -85,7 +85,7 @@ Search, preview, organizing and deduplication **do not depend on AI** — they k
 - **Filters you don't have to rebuild**: save the current filter set and reopen it later; star, tag and annotate files you return to
 - **Batch operations**: multi-select to move / copy / rename (numbering, `{date}_{parent}_{seq:03}` templates, find & replace, or AI suggestions) / delete (to Recycle Bin) / copy path
 - **Two small utilities**: OCR text extraction from images, and SHA-256 checksums for any file
-- **English / 简体中文 UI**: switch under Settings → Appearance; the choice is stored in the app's own settings, not the browser locale
+- **English and Russian** — switch with RU / EN in the title bar. The selected language also applies to new category folders. Existing directories keep their names. Select files in the preview before confirming any moves.
 
 ### 💬 Asking your documents — a knowledge base that answers
 

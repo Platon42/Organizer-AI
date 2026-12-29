@@ -82,7 +82,7 @@ _EXPLICIT_REMEMBER_CN = re.compile(
     r"^\s*(?:请|帮我)?记住[：:，,\s]+(.+?)\s*$"
 )
 _EXPLICIT_REMEMBER_EN = re.compile(
-    r"^\s*(?:please\s+)?remember(?:\s+that)?[：:,\s]+(.+?)\s*$",
+    r"^\s*(?:please\s+)?(?:remember(?:\s+that)?|запомни)[：:,\s]+(.+?)\s*$",
     re.IGNORECASE,
 )
 

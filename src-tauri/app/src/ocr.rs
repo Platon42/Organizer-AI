@@ -30,7 +30,7 @@ use windows::Win32::Foundation::{RPC_E_CHANGED_MODE, S_FALSE, S_OK};
 use windows::Win32::System::Com::{CoInitializeEx, COINIT_MULTITHREADED};
 
 /// 语言优先级（与 `backend/knowledge/winocr.py` 保持一致）。
-const PREFERRED_LANGS: &[&str] = &["zh-Hans-CN", "zh-Hant-CN", "zh", "en-US"];
+const PREFERRED_LANGS: &[&str] = &["ru-RU", "ru", "en-US"];
 /// 额外探测展示的语言标签列表。
 const EXTRA_PROBE_LANGS: &[&str] = &["ja", "ko", "en-GB", "fr-FR", "de-DE"];
 /// 支持的图片扩展名（与 `backend/api.py::_OCR_EXTS` 对齐）。

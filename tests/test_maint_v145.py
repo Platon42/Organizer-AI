@@ -33,7 +33,7 @@ def check(name, cond, detail=""):
 
 
 def _extract_js_keys(js_text):
-    """轻量解析 zh-CN.js / en.js 的层级键集合（不引 JS 运行时）。"""
+    """轻量解析 ru.js / en.js 的层级键集合（不引 JS 运行时）。"""
     # 去掉单行注释与单引号字符串字面量，提取 obj: { 与 key: 位置
     cleaned = []
     i, n = 0, len(js_text)
@@ -431,12 +431,12 @@ def main():
 
         # ---------- 10. 中英语言包键结构 100% 对称 ----------
         root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        zh_keys = _extract_js_keys(open(os.path.join(root_dir, "frontend", "src", "locales", "zh-CN.js"), encoding="utf-8").read())
+        ru_keys = _extract_js_keys(open(os.path.join(root_dir, "frontend", "src", "locales", "ru.js"), encoding="utf-8").read())
         en_keys = _extract_js_keys(open(os.path.join(root_dir, "frontend", "src", "locales", "en.js"), encoding="utf-8").read())
-        only_zh = sorted(zh_keys - en_keys)
-        only_en = sorted(en_keys - zh_keys)
-        check("zh-CN.js 与 en.js 键集合完全对称",
-              not only_zh and not only_en, f"only_zh={only_zh}, only_en={only_en}")
+        only_ru = sorted(ru_keys - en_keys)
+        only_en = sorted(en_keys - ru_keys)
+        check("ru.js 与 en.js 键集合完全对称",
+              not only_ru and not only_en, f"only_ru={only_ru}, only_en={only_en}")
 
     finally:
         if hk_ctrl:

@@ -1,10 +1,15 @@
 // Tauri v2 / pywebview 双模桥接：API 调用封装 + 后端事件订阅
+import { localizeResult, serviceText } from './serviceText.js'
+
 const listeners = {}
 
 function dispatchEvent(data) {
   if (!data || !data.name) return
   const arr = listeners[data.name]
-  if (arr) arr.forEach((fn) => fn(data.payload))
+  if (!arr) return
+  const payload = data.name.endsWith('_error') && typeof data.payload === 'string'
+    ? serviceText(data.payload) : localizeResult(data.payload, data.name)
+  arr.forEach((fn) => fn(payload))
 }
 
 if (typeof window !== 'undefined') {
@@ -99,7 +104,7 @@ function waitApi(timeout = 15000) {
         return resolve(window.pywebview.api)
       }
       if (Date.now() - t0 > timeout) {
-        const e = new Error('pywebview API 未就绪（后端启动超时）')
+        const e = new Error(serviceText('Backend timeout'))
         lastError = e
         return reject(e)
       }
@@ -110,10 +115,19 @@ function waitApi(timeout = 15000) {
 }
 
 export function api(method, ...args) {
+  return request(method, ...args).then(result => localizeResult(result, method), err => {
+    const raw = err?.message || String(err)
+    const display = serviceText(raw)
+    if (display !== raw) throw new Error(display, { cause: err })
+    throw err
+  })
+}
+
+function request(method, ...args) {
   if (isTauri()) {
     const invoke = getTauriInvoke()
     if (!invoke) {
-      const err = new Error('Tauri invoke 不可用')
+      const err = new Error(serviceText('Tauri unavailable'))
       lastError = err
       ready = false
       return Promise.reject(err)
@@ -148,6 +162,7 @@ export function migrationStatus() {
   if (!invoke) return Promise.resolve({ active: false, done: true })
   return Promise.resolve()
     .then(() => invoke('dispatch', { method: 'v2_migration_status', args: [] }))
+    .then(result => localizeResult(result, 'v2_migration_status'))
     .catch(() => ({ active: false, done: true }))
 }
 

@@ -16,11 +16,10 @@ const { t } = useI18n()
 const { switchBusy, withSwitchLock } = useSwitchLock()
 
 // ---------- 界面语言 ----------
-const lang = ref(currentLocale())
+const lang = computed(currentLocale)
 const langOptions = LANGS.map((l) => ({ label: l.label, value: l.key }))
 function pickLang(k) {
   setLocale(k)
-  lang.value = k
 }
 
 // ---------- 外观/主题（监听全局主题切换事件，防止从标题栏/Ctrl+K 切主题后本页卡片状态滞后） ----------
@@ -258,7 +257,6 @@ async function pickOrganizeRoot() {
 
 function syncOnActivate() {
   themeKey.value = loadThemeKey()
-  lang.value = currentLocale()
   loadUserMemory()
 }
 

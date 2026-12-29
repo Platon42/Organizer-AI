@@ -1,13 +1,11 @@
-// 界面语言：localStorage 记住选择；首次启动跟随系统语言（中文系统才给中文）。
 import { createI18n } from 'vue-i18n'
-import zhCN from '../locales/zh-CN'
 import en from '../locales/en'
 import ru from '../locales/ru'
-import { smartEn, smartZh, smartRu } from '../locales/smart'
+import { smartEn, smartRu } from '../locales/smart'
 import { api } from './bridge'
+import { serviceText } from './serviceText.js'
 
 export const LANGS = [
-  { key: 'zh-CN', label: '简体中文' },
   { key: 'en', label: 'English' },
   { key: 'ru', label: 'Русский' },
 ]
@@ -16,15 +14,15 @@ function initial() {
   const saved = localStorage.getItem('fb.lang')
   if (LANGS.some(l => l.key === saved)) return saved
   if (/^ru/i.test(navigator.language)) return 'ru'
-  return String(navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'
+  return 'en'
 }
 
 export const i18n = createI18n({
   legacy: false,
   globalInjection: true,
   locale: initial(),
-  fallbackLocale: 'zh-CN',
-  messages: { 'zh-CN': { ...zhCN, smart: smartZh }, en: { ...en, smart: smartEn }, ru: { ...ru, smart: smartRu } },
+  fallbackLocale: 'en',
+  messages: { en: { ...en, smart: smartEn }, ru: { ...ru, smart: smartRu } },
 })
 
 export function currentLocale() {
@@ -61,7 +59,7 @@ export function statusText(s, fallback = '') {
   if (!s) return fallback
   const key = s.code ? 'status.' + s.code : ''
   if (key && i18n.global.te(key)) return i18n.global.t(key, s.args || {})
-  return s.reason || fallback
+  return serviceText(s.reason) || fallback
 }
 
 export function setLocale(key, persist = true) {
@@ -69,6 +67,7 @@ export function setLocale(key, persist = true) {
   i18n.global.locale.value = key
   localStorage.setItem('fb.lang', key)
   document.documentElement.setAttribute('lang', key)
+  window.__TAURI__?.event?.emit?.('organizer-language', key)?.catch(() => {})
   // pywebview 每次启动端口不同 → origin 变，localStorage 靠不住，必须回写后端
   if (persist) api('set_ui_state', 'lang', key).catch(() => {})
 }

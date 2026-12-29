@@ -419,7 +419,7 @@ export function useFileSearch({ t, message }) {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `文件清单-${new Date().toISOString().slice(0, 10)}.csv`
+      a.download = `${t('files.csvName')}-${new Date().toISOString().slice(0, 10)}.csv`
       a.click()
       URL.revokeObjectURL(url)
       message.success(t('files.msg.exported', { n: r.count }))

@@ -74,7 +74,7 @@ function save() {
     const url = new URL(config.base)
     if (url.username || url.password || url.search || url.hash ||
         (!local.value && url.protocol !== 'https:')) throw new Error()
-  } catch { return msg.warning('Base URL · http://127.0.0.1:1234/v1') }
+  } catch { return msg.warning('URL · http://127.0.0.1:1234/v1') }
   const name = config.model + ' · ' + config.base
   const next = [{ name, ...config }, ...profiles.value.filter(p => p.name !== name)].slice(0, 12)
   try {
@@ -205,16 +205,16 @@ const planColumns = computed(() => [
       <n-text class="path" :title="source">{{ source || t('org.pickPh') }}</n-text>
       <n-tag v-if="paths.length" :bordered="false">{{ t('org.filesN', { n: paths.length }) }}</n-tag>
     </div>
-    <div class="panel">
+    <details class="panel" open>
+      <summary><strong>{{ tr('connection') }}</strong> · {{ config.model || tr('manual') }}</summary>
       <div class="line">
-        <strong>{{ tr('connection') }}</strong>
         <n-tag :type="local ? 'success' : 'warning'" size="small">{{ local ? tr('local') : 'HTTPS' }}</n-tag>
         <n-select v-if="profiles.length" class="grow" :disabled="busy" :value="null" :placeholder="tr('profiles')"
           :options="profiles.map(p => ({label: p.name, value: p.name}))" @update:value="load" />
         <n-button size="small" :disabled="busy || !config.model || !config.base" @click="save">{{ tr('save') }}</n-button>
       </div>
       <div class="line">
-        <n-input class="grow" v-model:value="config.base" :disabled="busy" placeholder="Base URL · http://127.0.0.1:1234/v1" />
+        <n-input class="grow" v-model:value="config.base" :disabled="busy" placeholder="URL · http://127.0.0.1:1234/v1" />
         <n-input class="secret" v-model:value="key" type="password" :disabled="busy" :placeholder="tr('key')" />
         <n-button :disabled="busy" :loading="phase === 'models'" @click="run('models', list)">{{ tr('fetch') }}</n-button>
       </div>
@@ -240,7 +240,7 @@ const planColumns = computed(() => [
           </label>
         </div>
       </details>
-    </div>
+    </details>
     <div v-if="paths.length" class="panel">
       <div class="line">
         <strong>{{ tr('structure') }}</strong>
@@ -258,10 +258,10 @@ const planColumns = computed(() => [
       </div>
       <template v-if="active">
         <n-progress :percentage="Math.floor(100 * rows.length / paths.length)" :processing="phase === 'classify'" />
-        <n-text depth="3">{{ tr('elapsed') }} {{ Math.round(usage.elapsed) }} s
-          <template v-if="eta"> · ≈ {{ eta }} s {{ tr('left') }}</template>
+        <n-text depth="3">{{ tr('elapsed') }} {{ Math.round(usage.elapsed) }} {{ tr('seconds') }}
+          <template v-if="eta"> · ≈ {{ eta }} {{ tr('seconds') }} {{ tr('left') }}</template>
           <template v-if="usage.tokens"> · {{ usage.tokens }} {{ tr('tokens') }}</template>
-          <template v-if="usage.seconds && usage.output"> · {{ (usage.output / usage.seconds).toFixed(1) }} tok/s</template>
+          <template v-if="usage.seconds && usage.output"> · {{ (usage.output / usage.seconds).toFixed(1) }} {{ tr('speed') }}</template>
         </n-text>
       </template>
     </div>
@@ -276,9 +276,10 @@ const planColumns = computed(() => [
       </div>
     </template>
     <template v-if="plan">
+      <n-text>{{ t('org.reviewHint') }}</n-text>
       <n-data-table v-model:checked-row-keys="checked" :columns="planColumns" :data="plan.plan" :row-key="r => r.src" virtual-scroll :max-height="320" size="small" />
       <div class="line">
-        <n-button type="error" :disabled="busy || !checked.length" :loading="phase === 'execute'" @click="run('execute', execute)">{{ t('org.confirmRun', {n:checked.length}) }}</n-button>
+        <n-button type="primary" :disabled="busy || !checked.length" :loading="phase === 'execute'" @click="run('execute', execute)">{{ t('org.confirmRun', {n:checked.length}) }}</n-button>
         <n-text depth="3">{{ t('org.undoHint') }}</n-text>
       </div>
     </template>
@@ -295,5 +296,6 @@ label { display:grid; gap:5px; font-size:12px; min-width:0; }
 .grow,.path { flex:1 1 220px; min-width:0; }
 .secret { flex: 0 1 180px; }
 .path { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+details.panel[open] > * + * { margin-top: 12px; }
 summary { cursor:pointer; font-size:13px; }
 </style>

@@ -36,7 +36,7 @@ def maybe_organize(path):
         size = 0
     files = [{"path": path, "name": os.path.basename(path),
               "ext": ext, "size": size, "category": cat}]
-    plan = planner.build_plan(files, s["root"])
+    plan = planner.build_plan(files, s["root"], skip_equal_size=False)
     if not plan or plan[0].get("action") != "move":
         return None
     row = plan[0]

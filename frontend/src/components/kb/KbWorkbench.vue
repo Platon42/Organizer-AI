@@ -253,7 +253,7 @@ function openNewNoteModal() {
   if (!props.folders?.length) { emit('open-sources'); return }
   newNoteFolderId.value = props.folders[0].id
   newNoteName.value = ''
-  newNoteContent.value = '# 新笔记\n\n'
+  newNoteContent.value = `# ${t('kb.btnNewNote')}\n\n`
   showNoteModal.value = true
 }
 

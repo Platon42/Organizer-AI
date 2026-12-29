@@ -13,8 +13,8 @@ const FONT = "'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', sans-s
 export const THEMES = {
   jade: {
     key: 'jade',
-    name: '晨纸白',
-    desc: '微暖纸白 · 沉稳松石',
+    name: 'Paper',
+    desc: 'Warm white and teal',
     dark: false,
     swatch: 'linear-gradient(135deg,#1f6f54,#2f8c6c)',
     caption: { bg: '#f6f6f3', fg: '#1c1d1b' },
@@ -76,8 +76,8 @@ export const THEMES = {
 
   indigo: {
     key: 'indigo',
-    name: '云雾灰',
-    desc: '冷调浅灰 · 沉稳钢蓝',
+    name: 'Mist',
+    desc: 'Light gray and steel blue',
     dark: false,
     swatch: 'linear-gradient(135deg,#2d58cc,#4c74e0)',
     menuInverted: false,
@@ -140,8 +140,8 @@ export const THEMES = {
 
   cyber: {
     key: 'cyber',
-    name: '曜石黑',
-    desc: '石墨深灰 · 柔和冰蓝',
+    name: 'Obsidian',
+    desc: 'Graphite and ice blue',
     dark: true,
     swatch: 'linear-gradient(135deg,#4f7de8,#2b4ca3)',
     menuInverted: true,

@@ -445,10 +445,10 @@ def test_classifier():
     print("\n[7] classifier 带 schema 调用 + 解析兜底")
     check("BATCH_FORMAT 枚举 = CATEGORIES",
           classifier.BATCH_FORMAT["items"]["properties"]["category"]["enum"]
-          == rules_mod.CATEGORIES)
+          == list(classifier.CATEGORY_IDS))
     check("SINGLE_FORMAT 枚举 = CATEGORIES",
           classifier.SINGLE_FORMAT["properties"]["category"]["enum"]
-          == rules_mod.CATEGORIES)
+          == list(classifier.CATEGORY_IDS))
 
     files = [_mk_file("rb_a.xyz", b"A"), _mk_file("rb_b.xyz", b"BB")]
     # 结构化输出：模型按 schema 返回裸 JSON 数组

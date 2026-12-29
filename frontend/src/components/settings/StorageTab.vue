@@ -52,7 +52,7 @@ async function doSwitch(overwrite = false) {
     message.success(moveMode.value === 'move' ? t('settings.m.movedDel') : t('settings.m.movedKeep'))
     restartPending.value = true
     loadDataDir()
-  } else if (r.error && r.error.includes('覆盖')) {
+  } else if (r.requiresOverwrite) {
     pendingOverwrite.value = true
   } else {
     message.error(t('settings.m.moveFail', { e: r.error }))

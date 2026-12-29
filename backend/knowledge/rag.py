@@ -14,11 +14,11 @@ from backend import llm
 from backend.knowledge import reranker
 from backend.ollama_client import OllamaNotRunning
 
+from backend.core.language import choose, language
+
 SYSTEM_PROMPT = (
-    "你是本地知识库问答助手。请只依据用户提供的「资料」回答问题，用中文回答。"
-    "可以使用清晰的 Markdown 排版（如标题、列表、表格或代码块）。"
-    "回答末尾列出你引用的资料编号，格式如：来源 [1][3]。"
-    "如果资料不足以回答，直接说明知识库中没有相关内容，不要编造。"
+    "Отвечай по-русски только по предоставленным материалам. Используй Markdown, если это удобно. "
+    "В конце укажи источники в формате [1][3]. Если сведений недостаточно, скажи об этом прямо."
 )
 
 SYSTEM_PROMPT_EN = (
@@ -28,10 +28,10 @@ SYSTEM_PROMPT_EN = (
     "If the materials are insufficient, state honestly that the knowledge base lacks relevant information."
 )
 
-QA_TEMPLATE = """资料：
+QA_TEMPLATE = """Материалы:
 {context}
 
-问题：{question}"""
+Вопрос: {question}"""
 
 QA_TEMPLATE_EN = """Materials:
 {context}
@@ -45,9 +45,8 @@ RERANK_POOL = 50     # rerank 开启时融合后进入精排的候选数（精�
 REWRITE_MAX_CHARS = 100  # 改写结果超过该长度视为跑题输出，回退原 query
 
 REWRITE_SYSTEM = (
-    "你是检索查询改写器。结合对话上下文，把用户最新问题改写成一条自包含、"
-    "不依赖上下文也能检索的查询：代词（它/这个/上面提到的）必须替换成具体对象。"
-    "只输出改写后的查询文本，不要解释、引号或任何前缀。"
+    "Rewrite the latest question as a standalone search query in the user's language. "
+    "Resolve pronouns from context. Output only the new query."
 )
 
 _CITE_RE = re.compile(r"\[(\d{1,3})\]")
@@ -157,7 +156,7 @@ def _search_images(client, qv, k, query=""):
             if p in seen:
                 continue
             seen.add(p)
-            text = (r.get("descr") or "") + (f"｜图中文字：{r['ocr']}" if r.get("ocr") else "")
+            text = (r.get("descr") or "") + (f"｜OCR: {r['ocr']}" if r.get("ocr") else "")
             out.append({"type": "image", "file_path": p,
                         "text": text, "descr": r.get("descr") or "",
                         "ocr": r.get("ocr") or "", "score": 1.0})
@@ -173,7 +172,7 @@ def _search_images(client, qv, k, query=""):
                 if not r or r["path"] in seen:
                     continue
                 seen.add(r["path"])
-                text = (r.get("descr") or "") + (f"｜图中文字：{r['ocr']}" if r.get("ocr") else "")
+                text = (r.get("descr") or "") + (f"｜OCR: {r['ocr']}" if r.get("ocr") else "")
                 out.append({"type": "image", "file_path": r["path"],
                             "text": text, "descr": r.get("descr") or "",
                             "ocr": r.get("ocr") or "", "score": round(score, 4)})
@@ -211,8 +210,8 @@ def search(query, k=8, scope=None):
         for r in db.img_keyword_search(query, k=4):
             d_txt = r.get("descr") or ""
             o_txt = r.get("ocr") or ""
-            text = (f"{d_txt}｜图中文字：{o_txt}" if (d_txt and o_txt)
-                    else (f"图中文字：{o_txt}" if o_txt else d_txt))
+            text = (f"{d_txt}｜OCR: {o_txt}" if (d_txt and o_txt)
+                    else (f"OCR: {o_txt}" if o_txt else d_txt))
             images.append({"type": "image", "file_path": r["path"], "text": text,
                            "descr": d_txt, "ocr": o_txt, "score": 0})
     return {"mode": mode, "results": results, "images": images,
@@ -297,10 +296,7 @@ def _call_chat(client, messages, stream_cb=None, options=None, think=False,
 
 
 def _is_en_ui():
-    try:
-        return (db.get_setting("ui_lang", "zh-CN") or "zh-CN").lower().startswith("en")
-    except Exception:
-        return False
+    return language() == "en"
 
 
 def ask(query, k=8, stream_cb=None, history=None, scope=None, cancel_event=None):
@@ -317,10 +313,10 @@ def ask(query, k=8, stream_cb=None, history=None, scope=None, cancel_event=None)
     if _is_list_intent(query):
         listing = _list_kb_files(limit=20, scope=scope)
         if listing:
-            answer = "知识库里已有以下文件（前 20 个）：\n" + "\n".join(
+            answer = choose("First 20 files\n", "Первые 20 файлов\n") + "\n".join(
                 f"  - {p}" for p in listing)
         else:
-            answer = "知识库里还没有任何文件（点「+ 添加文件夹」索引文档后即可问答）。"
+            answer = choose("Add a folder to index your first documents.", "Добавьте папку для индексации документов.")
         if stream_cb:
             stream_cb(answer)
         return {"answer": answer, "sources": [], "mode": "list",
@@ -372,13 +368,13 @@ def ask(query, k=8, stream_cb=None, history=None, scope=None, cancel_event=None)
                 if res_mem.get("ok"):
                     answer = (
                         f"Remembered: {res_mem.get('text', '')}"
-                        if is_en else f"已记住：{res_mem.get('text', '')}"
+                        if is_en else f"Запомнил — {res_mem.get('text', '')}"
                     )
                 else:
                     reason = res_mem.get("reason") or ""
                     answer = (
                         f"Memory not saved ({reason or 'skipped'})."
-                        if is_en else f"未写入个人记忆（{reason or '已跳过'}）。"
+                        if is_en else "Не удалось сохранить правило."
                     )
                 if stream_cb:
                     stream_cb(answer)
@@ -387,10 +383,9 @@ def ask(query, k=8, stream_cb=None, history=None, scope=None, cancel_event=None)
         except Exception:
             pass
         if scope:
-            answer = ("在限定的范围内没有检索到相关内容。可以取消范围限制（切回「全部文档」）"
-                      "或换个说法再问一次。")
+            answer = choose("No matches in this selection. Try all documents.", "В выбранных документах совпадений нет. Попробуйте поиск по всем документам.")
         else:
-            answer = "知识库中没有检索到与问题相关的内容。可以先确认相关文件已加入知识库并完成索引，或者换个说法再问一次。"
+            answer = choose("No matches. Check indexing or rephrase the question.", "Совпадений нет. Проверьте индексацию или переформулируйте вопрос.")
         if stream_cb:
             stream_cb(answer)
         return {"answer": answer, "sources": [], "mode": mode,
@@ -435,7 +430,7 @@ def ask(query, k=8, stream_cb=None, history=None, scope=None, cancel_event=None)
         if total_chars + len(snippet) > 10000 and ctx_parts:
             break
         idx = len(sources) + 1
-        ctx_parts.append(f"[{idx}] (来源: {row['file_path']})\n{snippet}")
+        ctx_parts.append(f"[{idx}] (Source: {row['file_path']})\n{snippet}")
         total_chars += len(snippet)
         title, body = _split_prefix(raw_text)
         sources.append({
@@ -506,7 +501,7 @@ def run_action(action, scope=None, stream_cb=None, cancel_event=None):
     try:
         if allowed is not None:
             if not allowed:
-                msg = "当前选定范围内没有已索引的文档内容，请先勾选或索引文档。"
+                msg = choose("Select indexed documents first.", "Выберите документы из индекса.")
                 if stream_cb:
                     stream_cb(msg)
                 return {"answer": msg, "sources": [], "action": action, "cited": []}
@@ -527,7 +522,7 @@ def run_action(action, scope=None, stream_cb=None, cancel_event=None):
         conn.close()
 
     if not rows:
-        msg = "知识库中暂无已索引文档，请先添加并索引文件夹。"
+        msg = choose("Index a folder first.", "Сначала проиндексируйте папку.")
         if stream_cb:
             stream_cb(msg)
         return {"answer": msg, "sources": [], "action": action, "cited": []}
@@ -555,15 +550,10 @@ def run_action(action, scope=None, stream_cb=None, cancel_event=None):
             "title": fname, "locator": _locator(lst[0]["text"] or ""), "snippet": body[:200],
         })
 
-    prompts_zh = {
-        "overview": "请基于以上文档生成一份结构化研读导读：1. 核心主题与定位；2. 各文档关键脉络（用真实文件名）；3. 值得深挖的问题清单（3-5条）。末尾附 来源 [n]。",
-        "compare": (
-            "请对以上多份文档做高可读性的**去同求异**对比，严格遵守以下排版规则：\n"
-            "1. 先用 2~3 句话概括所有文档的**共同点**（严禁把各文档完全相同的基础信息在表格里重复填多遍）。\n"
-            "2. 再输出一张**紧凑 Markdown 表格**：**每一行是一份文档（第一列写简短真实文件名，不要写“资料1/资料2”）**，列只放 **3~4 个最有区分度的差异维度**（如：版本定位/侧重点、核心差异与删改、突出亮点/短板），总列数严禁超过 5 列。\n"
-            "3. 最后给出 2~3 条明确的**选用/优化建议**，末尾标注引用 [n]。"
-        ),
-        "extract": "请从以上文档中提取关键事实、核心数据/指标、重要日期与待办/风险事项，按条理清晰的 Markdown 清单输出。末尾附 来源 [n]。",
+    prompts_ru = {
+        "overview": "Опиши главную тему, содержание каждого документа с именем файла и 3–5 вопросов для изучения. Добавь ссылки [n].",
+        "compare": "Кратко опиши общее. Сравни различия по 3–4 признакам в таблице Markdown, строка на файл. Дай 2–3 рекомендации со ссылками [n].",
+        "extract": "Перечисли ключевые факты, цифры, даты, задачи и риски со ссылками [n].",
     }
     prompts_en = {
         "overview": "Generate a structured reading guide based on the documents above: 1. Core thesis, 2. Document structure (use real filenames), 3. 3-5 key follow-up questions. Cite Sources [n] at the end.",
@@ -576,7 +566,7 @@ def run_action(action, scope=None, stream_cb=None, cancel_event=None):
         "extract": "Extract key facts, core figures/metrics, dates, and action items/risks as a structured Markdown checklist. Cite Sources [n] at the end.",
     }
     is_en = _is_en_ui()
-    pmap = prompts_en if is_en else prompts_zh
+    pmap = prompts_en if is_en else prompts_ru
     q = pmap.get(action, pmap["overview"])
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT_EN if is_en else SYSTEM_PROMPT},
@@ -602,7 +592,7 @@ def ask_attachment(prompt, file_path=None, image_b64=None, stream_cb=None, cance
     if not llm.chat_available():
         raise OllamaNotRunning("对话模型不可用：" + llm.chat_status()["reason"])
     client = llm.get_chat_client()
-    q = (prompt or "").strip() or "请分析并总结这份内容的核心要点。"
+    q = (prompt or "").strip() or choose("Summarize the main points.", "Кратко изложи основные мысли.")
 
     if image_b64:
         raw_b64 = image_b64.split(",", 1)[1] if "," in image_b64 else image_b64
@@ -632,14 +622,14 @@ def ask_attachment(prompt, file_path=None, image_b64=None, stream_cb=None, cance
             except OSError:
                 pass
         if not (ocr_text or "").strip():
-            msg = "未检测到可用的视觉模型，且系统 OCR 未识别出图片中的文字。请在设置页安装视觉模型（如 qwen2.5vl）或切换到支持多模态的云端模型。"
+            msg = choose("No vision model or OCR text. Configure a vision model.", "Текст не распознан. Подключите модель для изображений.")
             if stream_cb:
                 stream_cb(msg)
             return {"answer": msg, "sources": [], "mode": "vision_fallback", "cited": []}
         ans = _call_chat(
             client,
-            [{"role": "system", "content": "用户粘贴了一张截图，以下是本地 OCR 提取的图中文字，请结合文字回答用户问题。"},
-             {"role": "user", "content": f"图中文字：\n{ocr_text[:8000]}\n\n问题：{q}"}],
+            [{"role": "system", "content": choose("Answer in English using the OCR text.", "Ответь по-русски на основе распознанного текста.")},
+             {"role": "user", "content": f"OCR: \n{ocr_text[:8000]}\n\nВопрос: {q}"}],
             stream_cb=stream_cb, options={"temperature": 0.2, "num_predict": 1000},
             cancel_event=cancel_event,
         )
@@ -648,14 +638,14 @@ def ask_attachment(prompt, file_path=None, image_b64=None, stream_cb=None, cance
     if file_path and os.path.isfile(file_path):
         text = parsers.parse_file(file_path) or ""
         if not text.strip():
-            msg = f"未能从 {os.path.basename(file_path)} 提取到正文内容（可能是扫描件或暂不支持的格式）。"
+            msg = choose("Cannot extract text from ", "Не удалось извлечь текст из файла ") + os.path.basename(file_path)
             if stream_cb:
                 stream_cb(msg)
             return {"answer": msg, "sources": [], "mode": "attachment", "cited": []}
         ans = _call_chat(
             client,
-            [{"role": "system", "content": "请依据提供的临时文档正文准确回答用户提问，用 Markdown 清晰呈现。"},
-             {"role": "user", "content": f"文档：{os.path.basename(file_path)}\n\n{text[:10000]}\n\n问题：{q}"}],
+            [{"role": "system", "content": choose("Answer in English based on the attached document.", "Ответь по-русски по приложенному документу.")},
+             {"role": "user", "content": f"File: {os.path.basename(file_path)}\n\n{text[:10000]}\n\nВопрос: {q}"}],
             stream_cb=stream_cb, options={"temperature": 0.2, "num_predict": 1200},
             cancel_event=cancel_event,
         )
@@ -663,7 +653,7 @@ def ask_attachment(prompt, file_path=None, image_b64=None, stream_cb=None, cance
                 "sources": [{"index": 1, "file": file_path, "score": 1.0,
                              "title": os.path.basename(file_path), "locator": "", "snippet": text[:200]}],
                 "mode": "attachment", "cited": [1]}
-    return {"error": "未提供有效附件或截图"}
+    return {"error": "Missing attachment"}
 
 
 _LIST_META_RE = re.compile(
@@ -679,7 +669,7 @@ def _is_list_intent(query):
     避免把「报价清单」「违约条款有哪些」「Checklist」等正常业务问题误拦成列文件。"""
     if not query:
         return False
-    return bool(_LIST_META_RE.search(query.strip()))
+    return bool(_LIST_META_RE.search(query.strip()) or re.fullmatch(r"(?:список файлов|покажи файлы|какие файлы есть в базе знаний|list files|show files)[.?]?", query.strip(), re.I))
 
 
 def _list_kb_files(limit=20, scope=None):

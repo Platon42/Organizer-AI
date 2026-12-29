@@ -66,24 +66,24 @@ def main():
     dst_cats = {r["category"] for r in moves}
     check("plan categories", {"文档", "图片", "安装包", "压缩包", "数据", "代码", "其他"} <= dst_cats, str(dst_cats))
     pdf_dst = next(r["dst"] for r in moves if r["src"].endswith("报告.pdf"))
-    check("pdf target under 文档/PDF", "文档" in pdf_dst and "PDF" in pdf_dst, pdf_dst)
+    check("pdf target under Documents/PDF", "Documents" in pdf_dst and "PDF" in pdf_dst, pdf_dst)
 
     # 4. 执行
     result = executor.execute(moves)
     check("execute all ok", all(r["ok"] for r in result["results"]) and len(result["results"]) == len(files))
     check("file actually moved", not os.path.exists(os.path.join(src, "报告.pdf")))
-    check("file at target", os.path.exists(os.path.join(out, "文档", "PDF", "报告.pdf")))
+    check("file at target", os.path.exists(os.path.join(out, "Documents", "PDF", "报告.pdf")))
 
     # 5. 撤销
     undo = executor.undo(result["batch_id"])
     check("undo all", undo["undone"] == len(files) and undo["failed"] == 0, str(undo))
     check("file restored", os.path.exists(os.path.join(src, "报告.pdf")))
-    check("sorted dir emptied", not any(os.scandir(os.path.join(out, "文档", "PDF"))))
+    check("sorted dir emptied", not any(os.scandir(os.path.join(out, "Documents", "PDF"))))
 
     # 5.5 重做（取消撤销）→ 再撤销，验证往返一致
     redo = executor.redo(result["batch_id"])
     check("redo all", redo["redone"] == len(files) and redo["failed"] == 0, str(redo))
-    check("file back at target", os.path.exists(os.path.join(out, "文档", "PDF", "报告.pdf")))
+    check("file back at target", os.path.exists(os.path.join(out, "Documents", "PDF", "报告.pdf")))
     check("src empty again", not os.path.exists(os.path.join(src, "报告.pdf")))
     undo2 = executor.undo(result["batch_id"])
     check("undo again after redo", undo2["undone"] == len(files) and undo2["failed"] == 0)

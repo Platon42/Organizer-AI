@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use tauri::image::Image;
 use tauri::menu::{MenuBuilder, MenuItemBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{App, AppHandle, CloseRequestApi, Emitter, Manager, Runtime, Window};
+use tauri::{App, AppHandle, CloseRequestApi, Emitter, Listener, Manager, Runtime, Window};
 use tracing::warn;
 
 pub const MAIN_WINDOW_LABEL: &str = "main";
@@ -145,9 +145,9 @@ pub fn load_tray_icon() -> Image<'static> {
 
 /// 初始化原生系统托盘菜单（显示主窗口 / 隐藏 / 退出）与点击行为。
 pub fn setup_tray<R: Runtime>(app: &App<R>, state: TrayState) -> tauri::Result<()> {
-    let show_item = MenuItemBuilder::with_id(MENU_SHOW_ID, "显示主窗口").build(app)?;
-    let hide_item = MenuItemBuilder::with_id(MENU_HIDE_ID, "隐藏到托盘").build(app)?;
-    let quit_item = MenuItemBuilder::with_id(MENU_QUIT_ID, "退出").build(app)?;
+    let show_item = MenuItemBuilder::with_id(MENU_SHOW_ID, "Show window").build(app)?;
+    let hide_item = MenuItemBuilder::with_id(MENU_HIDE_ID, "Hide to tray").build(app)?;
+    let quit_item = MenuItemBuilder::with_id(MENU_QUIT_ID, "Quit").build(app)?;
 
     let menu = MenuBuilder::new(app)
         .item(&show_item)
@@ -156,12 +156,18 @@ pub fn setup_tray<R: Runtime>(app: &App<R>, state: TrayState) -> tauri::Result<(
         .item(&quit_item)
         .build()?;
 
+    app.listen("organizer-language", move |event| {
+        let ru = event.payload() == r#""ru""#;
+        let _ = show_item.set_text(if ru { "Открыть окно" } else { "Show window" });
+        let _ = hide_item.set_text(if ru { "Свернуть в трей" } else { "Hide to tray" });
+        let _ = quit_item.set_text(if ru { "Выйти" } else { "Quit" });
+    });
     let menu_state = state.clone();
     let click_state = state;
 
     TrayIconBuilder::with_id(TRAY_ID)
         .icon(load_tray_icon())
-        .tooltip("FileButler · 本地智能文件管家")
+        .tooltip("Organizer AI")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(move |app_handle, event| match event.id().as_ref() {

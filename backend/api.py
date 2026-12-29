@@ -5,6 +5,7 @@
 import json
 import os
 import secrets
+from backend.core.language import choose, language, label as folder_label
 import shutil
 import subprocess
 import sys
@@ -1029,7 +1030,7 @@ class Api:
                             descr, ocr = chat.describe_image(tmp_png, _imgsearch.vl_model())
                             if (descr or "").strip():
                                 return {"ok": True,
-                                        "summary": (f"【图片描述】{descr}\n【图中文字】{ocr}" if ocr else descr).strip(),
+                                        "summary": (f"{descr}\nOCR · {ocr}" if ocr else descr).strip(),
                                         "source": "image_ocr",
                                         "note": "扫描版 PDF 首页，由图片语义 OCR 描述生成"}
                     except Exception as e:
@@ -1046,7 +1047,7 @@ class Api:
                         descr, ocr = chat.describe_image(path, _imgsearch.vl_model())
                         if (descr or "").strip():
                             return {"ok": True,
-                                    "summary": (f"【图片描述】{descr}\n【图中文字】{ocr}" if ocr else descr).strip(),
+                                    "summary": (f"{descr}\nOCR · {ocr}" if ocr else descr).strip(),
                                     "source": "image_ocr",
                                     "note": "扫描版文件，由图片语义 OCR 描述生成"}
                     except Exception as e:
@@ -1060,10 +1061,8 @@ class Api:
             client = llm_mod.get_chat_client()
             reply = client.chat([
                 {"role": "system",
-                 "content": "你是 FileButler 的文件摘要助手。请用简洁中文总结文档要点，输出 3-5 条编号列表。"
-                            "严格禁止使用任何 markdown 符号（不要用 **加粗**、# 标题、- 列表符号、星号、下划线等），"
-                            "只用纯文本，编号用「1. 2. 3.」即可，句子之间用换行分隔。"},
-                {"role": "user", "content": f"文档内容（前 {max_chars} 字）：\n{text}"},
+                 "content": "Summarize in 3–5 numbered lines of plain text. Use " + choose("English", "Russian")},
+                {"role": "user", "content": text},
             ], options={"temperature": 0.2, "num_predict": 600})
             if not (reply or "").strip():
                 return {"ok": False, "error": "模型未返回总结内容"}
@@ -1408,9 +1407,9 @@ class Api:
         threading.Thread(target=worker, daemon=True).start()
         return {"started": True}
 
-    def build_plan(self, files, target_root, category_map=None, images_by_year=True):
+    def build_plan(self, files, target_root, category_map=None, images_by_year=True, lang=None):
         """生成整理计划（预览数据）。"""
-        plan = planner.build_plan(files, target_root, category_map, images_by_year)
+        plan = planner.build_plan(files, target_root, category_map, images_by_year, lang=lang, skip_equal_size=False)
         return {"plan": plan, "summary": planner.summarize(plan)}
 
     def execute_plan(self, rows):
@@ -1482,8 +1481,8 @@ class Api:
         files = list(files)[:20]
         lines = "\n".join(f"{i + 1}. {f['name']}" for i, f in enumerate(files))
         prompt = (
-            "你是文件整理助手。为下列文件各起一个更清晰的中文文件名（保留原扩展名），"
-            "按顺序只输出 JSON 数组，例如 [{\"i\":1,\"new_name\":\"旅行照片-1.jpg\"}]：\n"
+            "Suggest clearer filenames in " + choose("English", "Russian") +
+            '. Keep the extension. Return only a JSON array in order: [{"i":1,"new_name":"File.jpg"}]\n'
             + lines
         )
         suggestions = []
@@ -1498,7 +1497,7 @@ class Api:
             arr = _json.loads(text)
             for obj in arr:
                 idx = int(obj.get("i", 0)) - 1
-                if 0 <= idx < len(files):
+                if 0 <= idx < len(files) and not any("\u3400" <= c <= "\u9fff" for c in str(obj.get("new_name", ""))):
                     suggestions.append({"src": files[idx]["path"],
                                         "new_name": str(obj.get("new_name", "")).strip()})
         except Exception:
@@ -2877,7 +2876,9 @@ class Api:
             r = {"items": []}
         buf = _io.StringIO()
         w = _csv.writer(buf)
-        w.writerow(["路径", "文件名", "扩展名", "类别", "大小(B)", "修改时间", "标签"])
+        lang = language()
+        w.writerow(["Путь", "Имя", "Расширение", "Категория", "Байты", "Изменён", "Метки"]
+                   if lang == "ru" else ["Path", "Name", "Extension", "Category", "Bytes", "Modified", "Tags"])
         for it in r["items"]:
             ts = ""
             try:
@@ -2887,7 +2888,7 @@ class Api:
             except Exception:
                 ts = ""
             w.writerow([it.get("path", ""), it.get("name", ""), it.get("ext", ""),
-                        it.get("category", ""), it.get("size", 0), ts,
+                        folder_label(it.get("category", ""), lang), it.get("size", 0), ts,
                         (it.get("tags") or "") or ""])
         return {"csv": "\ufeff" + buf.getvalue(), "count": len(r["items"])}
 

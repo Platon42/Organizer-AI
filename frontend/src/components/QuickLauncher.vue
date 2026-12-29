@@ -1,5 +1,5 @@
 <script setup>
-// Ctrl+K 快速唤起：搜文件（FTS 现成）+ 页面/主题命令（Raycast 式）
+// Ctrl+K 快速唤起：搜файлы поиск（FTS 现成）+ 页面/тема命令（Raycast 式）
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '../lib/bridge'
@@ -15,18 +15,18 @@ const inputEl = ref(null)
 let debounceTimer = null
 
 const commands = computed(() => [
-  { kind: 'page', key: 'dashboard', label: t('nav.dashboard'), hint: t('ql.pageHint'), kw: 'dashboard overview 概览' },
-  { kind: 'page', key: 'files', label: t('nav.files'), hint: t('ql.pageHint'), kw: 'files search 文件' },
-  { kind: 'page', key: 'organizer', label: t('nav.organizer'), hint: t('ql.pageHint'), kw: 'organizer clean dedupe 文件整理' },
-  { kind: 'page', key: 'knowledge', label: t('nav.knowledge'), hint: t('ql.pageHint'), kw: 'knowledge rag ask 知识库' },
-  { kind: 'page', key: 'settings', label: t('nav.settings'), hint: t('ql.pageHint'), kw: 'settings config 设置' },
+  { kind: 'page', key: 'dashboard', label: t('nav.dashboard'), hint: t('ql.pageHint'), kw: 'dashboard overview обзор' },
+  { kind: 'page', key: 'files', label: t('nav.files'), hint: t('ql.pageHint'), kw: 'files search файлы поиск' },
+  { kind: 'page', key: 'organizer', label: t('nav.organizer'), hint: t('ql.pageHint'), kw: 'organizer clean dedupe сортировка очистка дубликаты' },
+  { kind: 'page', key: 'knowledge', label: t('nav.knowledge'), hint: t('ql.pageHint'), kw: 'knowledge rag ask база знаний' },
+  { kind: 'page', key: 'settings', label: t('nav.settings'), hint: t('ql.pageHint'), kw: 'settings config настройки' },
   { kind: 'theme', key: 'theme:auto', label: t('ql.switchTheme', { name: t('theme.auto') }), hint: t('ql.cmdHint'),
-    swatch: 'linear-gradient(135deg,#f4f6f4 50%,#0b0e13 50%)', kw: 'theme auto dark light 主题 跟随系统' },
+    swatch: 'linear-gradient(135deg,#f4f6f4 50%,#0b0e13 50%)', kw: 'theme auto dark light тема системная' },
   ...Object.values(THEMES).map((th) => ({
     kind: 'theme', key: 'theme:' + th.key,
     label: t('ql.switchTheme', { name: t('theme.' + th.key) }),
     hint: t('ql.cmdHint'), swatch: th.swatch,
-    kw: `theme ${th.key} ${th.name} 主题`,
+    kw: `theme ${th.key} ${th.name} тема`,
   })),
 ])
 

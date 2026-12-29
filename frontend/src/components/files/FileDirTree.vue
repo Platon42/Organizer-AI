@@ -139,10 +139,10 @@ defineExpose({ loadDirTree, ensureLoaded })
       <span class="fb-files-sidebar-title">{{ t('files.stat.tree') }}</span>
       <n-space :size="4" align="center">
         <n-button size="tiny" quaternary :loading="dirTreeLoading || dirTreePending"
-          :title="dirTreePending ? '正在后台加载索引，完成后自动刷新' : '刷新目录树'"
+          :title="dirTreePending ? t('files.stat.treeLoading') : t('files.stat.treeReload')"
           @click="loadDirTree">↻</n-button>
         <n-button v-if="expandedDirKeys.length" size="tiny" quaternary
-          title="全部收起" @click="expandedDirKeys = []">⊟</n-button>
+          :title="t('files.stat.treeCollapse')" @click="expandedDirKeys = []">⊟</n-button>
         <n-button v-if="currentDir" size="tiny" quaternary @click="emit('pick-dir', null)">
           {{ t('files.stat.clearDir') }}
         </n-button>

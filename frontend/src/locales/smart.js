@@ -1,5 +1,5 @@
 export const smartEn = {
-  title: 'Smart organization', subtitle: 'Group by topic with AI', desc: 'Review the folder structure, then approve individual moves.',
+  title: 'Sort with AI', subtitle: 'Group by topic with AI', desc: 'Review the folder structure, then approve individual moves.',
   choose: 'Scan folder', connection: 'OpenAI-compatible API', local: 'Local', profiles: 'Load profile', save: 'Save profile',
   saved: 'Profile saved without key', key: 'API key · optional', fetch: 'List models', manual: 'Select or type a model ID',
   sorter: 'File classification', planner: 'Folder design', same: 'Same as classification', test: 'Test models', tested: 'JSON test passed',
@@ -9,11 +9,11 @@ export const smartEn = {
   structure: 'Folder structure', suggest: 'Suggest from sample', guide: 'Optional instructions, e.g. group by client and project',
   outline: 'Work/Projects\nPersonal/Travel\nPhotos', hint: 'One path per line, up to 3 levels. The sample covers up to 24 files. Editing resets assignments.',
   analyze: 'Classify files', resume: 'Resume', pause: 'Pause', pausing: 'Finishing current requests…', elapsed: 'Elapsed',
-  left: 'left', tokens: 'tokens', folder: 'Folder', review: 'Unassigned', skip: 'Skip', move: 'Move', error: 'Error',
+  seconds: 's', speed: 'tok/s', left: 'left', tokens: 'tokens', folder: 'Folder', review: 'Unassigned', skip: 'Skip', move: 'Move', error: 'Error',
   ready: 'Assigned {n} · excluded {skipped}', target: 'Destination', action: 'Action', stale: 'Plan changed. Preview again.',
 }
 export const smartRu = {
-  title: 'Умная сортировка', subtitle: 'По темам и проектам', desc: 'Согласуйте структуру папок, затем отметьте файлы для переноса.',
+  title: 'С помощью ИИ', subtitle: 'По темам и проектам', desc: 'Согласуйте структуру папок, затем отметьте файлы для переноса.',
   choose: 'Выбрать папку', connection: 'API в формате OpenAI', local: 'Локально', profiles: 'Выбрать профиль', save: 'Сохранить профиль',
   saved: 'Профиль сохранён без ключа', key: 'Ключ API, если нужен', fetch: 'Получить модели', manual: 'Выберите или введите ID модели',
   sorter: 'Распределение файлов', planner: 'Проектирование папок', same: 'Как для распределения', test: 'Проверить модели', tested: 'Проверка JSON пройдена',
@@ -23,20 +23,6 @@ export const smartRu = {
   structure: 'Структура папок', suggest: 'Предложить по выборке', guide: 'Пожелания, например группировать по клиенту и проекту',
   outline: 'Работа/Проекты\nЛичное/Поездки\nФотографии', hint: 'Одна папка на строку, до трёх уровней. В выборке до 24 файлов. При правке структуры распределение сбрасывается.',
   analyze: 'Распределить файлы', resume: 'Продолжить', pause: 'Пауза', pausing: 'Завершаю текущие запросы…', elapsed: 'Прошло',
-  left: 'осталось', tokens: 'токенов', folder: 'Папка', review: 'Без назначения', skip: 'Пропуск', move: 'Перенос', error: 'Ошибка',
+  seconds: 'с', speed: 'ток/с', left: 'осталось', tokens: 'токенов', folder: 'Папка', review: 'Без назначения', skip: 'Пропуск', move: 'Перенос', error: 'Ошибка',
   ready: 'Распределено — {n} · пропущено — {skipped}', target: 'Куда перенести', action: 'Действие', stale: 'План устарел. Обновите просмотр.',
-}
-export const smartZh = {
-  title: '智能整理', subtitle: '按主题和项目分类', desc: '先确认文件夹结构，再选择要移动的文件。',
-  choose: '扫描文件夹', connection: '兼容 OpenAI 的 API', local: '本机', profiles: '选择配置', save: '保存配置',
-  saved: '已保存配置（不含密钥）', key: 'API 密钥（可选）', fetch: '获取模型', manual: '选择或输入模型 ID',
-  sorter: '文件分类', planner: '目录规划', same: '与分类模型相同', test: '测试模型', tested: 'JSON 测试通过',
-  privacy: '仅向该服务发送相对路径、提示和可选摘要。字符数设为 0 时不读取正文。',
-  remote: '允许向此地址发送上述数据', params: '批处理和模型设置', batch: '每批文件数', chars: '摘要字符数',
-  parallel: '并发批次', timeout: '超时（秒）', temperature: '温度', maxTokens: '最大输出令牌数',
-  structure: '目录结构', suggest: '按样本推荐', guide: '可选说明，例如按客户和项目分类',
-  outline: '工作/项目\n个人/旅行\n照片', hint: '每行一个目录，最多三级。最多采样 24 个文件。修改目录会重置分类。',
-  analyze: '开始分类', resume: '继续', pause: '暂停', pausing: '等待当前请求完成…', elapsed: '已用时间',
-  left: '剩余', tokens: '令牌', folder: '文件夹', review: '未分配', skip: '跳过', move: '移动', error: '错误',
-  ready: '已分配 {n} · 已排除 {skipped}', target: '目标目录', action: '操作', stale: '计划已更改，请重新预览。',
 }

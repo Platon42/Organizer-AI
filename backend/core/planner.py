@@ -2,6 +2,7 @@
 import os
 
 from backend.core import rules as rules_mod
+from backend.core.language import label, language
 
 
 def _unique_path(dst, reserved=None):
@@ -39,7 +40,7 @@ def _image_subdir(src, by_year):
 
 
 def build_plan(files, target_root, category_map=None, by_year_images=None, rules=None, *,
-               skip_equal_size=True):
+               skip_equal_size=True, lang=None, literal_paths=False):
     """
     files: 扫描结果（含 ai_category 字段的行优先用 AI 结果）
     target_root: 整理目标根目录
@@ -59,6 +60,7 @@ def build_plan(files, target_root, category_map=None, by_year_images=None, rules
             except Exception:
                 by_year_images = True
     category_map = category_map or {}
+    lang = language(lang) if not literal_paths else None
     reserved = set()
     plan = []
     for fi in files:
@@ -78,7 +80,9 @@ def build_plan(files, target_root, category_map=None, by_year_images=None, rules
             y = _image_subdir(src, by_year_images)
             sub = y if sub == "" else sub  # 已有子目录(如 psd)时不叠加年份
 
-        parts = [target_root, cat] + ([sub] if sub else []) + [fi["name"]]
+        folder = cat if literal_paths else label(cat, lang)
+        child = sub if literal_paths else label(sub, lang)
+        parts = [target_root, folder] + ([child] if child else []) + [fi["name"]]
         dst = os.path.join(*parts)
 
         # 已经在正确位置 → 跳过

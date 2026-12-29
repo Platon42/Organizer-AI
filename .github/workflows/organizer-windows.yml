@@ -39,7 +39,9 @@ jobs:
           npm ci --prefix frontend --registry=https://registry.npmjs.org --replace-registry-host=always
       - name: Test organizer, UI bindings and RPC contract
         run: |
-          foreach ($suite in @('test_smart_organize','test_ui_bindings','test_v200_contracts','test_v200_bridge_contract')) {
+          node tests/check_locales.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($suite in @('test_language','test_smart_organize','test_ui_bindings','test_v200_contracts','test_v200_bridge_contract')) {
             python "tests/$suite.py"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }

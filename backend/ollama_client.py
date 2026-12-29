@@ -647,6 +647,7 @@ class OllamaClient:
         入模前统一等比缩放到长边 ≤ max_side（不改原图），降低显存峰值并提速。"""
         import base64
         from backend import imgdecode
+        from backend.core.language import choose
         raw = imgdecode.resized_jpeg_bytes(image_path, max_side=max_side)
         b64 = base64.b64encode(raw).decode("ascii")
         s = _session_for(self.host)
@@ -655,9 +656,8 @@ class OllamaClient:
             "messages": [{
                 "role": "user",
                 "content": (
-                    "请分析这张图片，严格按以下两部分输出，不要多余内容：\n"
-                    "描述：用一两句话客观描述图片内容、场景和主体\n"
-                    "文字：逐字转录图中所有可见文字（含中文/英文/数字），没有文字则写「无」"
+                    "Describe the scene in one or two sentences in " + choose("English", "Russian") +
+                    ". On a new line write OCR: followed by the exact visible text, or leave empty."
                 ),
                 "images": [b64],
             }],
@@ -687,7 +687,7 @@ class OllamaClient:
             lines = content.splitlines()
             desc_lines, ocr_lines, in_ocr = [], [], False
             for line in lines:
-                if line.strip().startswith(("文字", "文字：", "文字:")):
+                if line.strip().startswith(("OCR:", "文字", "文字：", "文字:")):
                     in_ocr = True
                     rest = line.split("：", 1)[-1].split(":", 1)[-1].strip()
                     if rest and rest != "文字" and not rest.startswith("文字"):

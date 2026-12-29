@@ -2,7 +2,7 @@
 import { ref, computed, watch, h, onMounted, onUnmounted } from 'vue'
 import {
   NButton, NSpace, NInput, NText, NTag, NDataTable, NProgress,
-  NSelect, NModal, NEmpty, NAlert, useMessage,
+  NSelect, NModal, NAlert, useMessage,
 } from 'naive-ui'
 import { api, on } from '../../lib/bridge'
 import { catLabel } from '../../lib/i18n'
@@ -12,7 +12,7 @@ import { fmtSize } from './format'
 const emit = defineEmits(['scan-change', 'step-change', 'executed'])
 
 const message = useMessage()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const rootPath = ref('')
 const scanning = ref(false)
@@ -54,7 +54,7 @@ onUnmounted(() => offs.forEach((f) => f()))
 
 async function pickFolder() {
   const p = await api('pick_folder')
-  if (p) rootPath.value = p
+  if (p) { rootPath.value = p; await scan() }
 }
 
 async function pickTargetFolder() {
@@ -93,12 +93,12 @@ const scanColumns = computed(() => [
   {
     title: t('org.colCategory'),
     key: 'category',
-    width: 132,
+    width: 170,
     render: (r) => h(NSelect, {
       size: 'tiny',
       value: r.final_category || r.category,
       options: categoryOptions.value,
-      style: 'width:112px',
+      style: 'width:152px',
       onUpdateValue: (v) => { overrides.value[r.path] = v },
     }),
   },
@@ -118,7 +118,16 @@ async function runAiClassify() {
   }
 }
 
+let revision = 0
+function invalidatePlan() {
+  revision++
+  planData.value = null
+  checkedKeys.value = []
+}
+watch([locale, rootPath, targetRoot, overrides, scanInfo], invalidatePlan, { deep: true, flush: 'sync' })
+
 async function buildPlan() {
+  const request = revision
   if (!scanInfo.value) return
   const map = {}
   for (const f of previewFiles.value) {
@@ -127,27 +136,29 @@ async function buildPlan() {
   executing.value = true
   try {
     const imagesByYear = (await api('get_status')).images_by_year === '1'
-    planData.value = await api('build_plan',
+    if (revision !== request) return
+    const result = await api('build_plan',
       JSON.parse(JSON.stringify(previewFiles.value)), targetRoot.value,
-      Object.keys(map).length ? map : null, imagesByYear)
-    checkedKeys.value = planData.value.plan
-      .filter((r) => r.action === 'move')
-      .map((r) => r.src)
-    if (checkedKeys.value.length === 0) message.info(t('org.msgAllInPlace'))
+      Object.keys(map).length ? map : null, imagesByYear, locale.value)
+    if (revision !== request) return
+    planData.value = result
+    checkedKeys.value = []
+    if (!result.plan.some(r => r.action === 'move')) message.info(t('org.msgAllInPlace'))
   } catch (e) {
     message.error(t('org.msgPlanFail', { e }))
+  } finally {
+    executing.value = false
   }
-  executing.value = false
 }
 
 const planColumns = computed(() => [
-  { type: 'selection' },
-  { title: t('org.colSrc'), key: 'src', ellipsis: true, render: (r) => h('span', { class: 'mono', title: r.src }, r.src) },
-  { title: t('org.colDst'), key: 'dst', ellipsis: true, render: (r) => h('span', { class: 'mono', title: r.dst || r.src }, r.dst || r.src) },
+  { type: 'selection', disabled: r => r.action !== 'move' },
+  { title: t('org.colSrc'), key: 'src', ellipsis: true, render: (r) => h('span', { class: 'mono', title: r.src }, r.src.split(/[\\/]/).pop()) },
+  { title: t('org.colDst'), key: 'dst', ellipsis: true, render: (r) => h('span', { class: 'mono', title: r.dst || r.src }, r.action === 'move' ? r.dst.slice(targetRoot.value.length).replace(/^[\\/]/, '') : t('smart.' + r.action)) },
   {
     title: t('org.colCategory'),
     key: 'category',
-    width: 110,
+    width: 145,
     render: (r) => h(NTag, { size: 'small', bordered: false }, { default: () => catLabel(r.category) }),
   },
 ])
@@ -158,7 +169,9 @@ async function execute() {
   if (checkedKeys.value.length === 0) return message.warning(t('org.msgNeedCheck'))
   executing.value = true
   try {
-    const rows = planRows.value.filter((r) => checkedKeys.value.includes(r.src))
+    const selected = new Set(checkedKeys.value)
+    const rows = planRows.value.filter((r) => r.action === 'move' && selected.has(r.src))
+    if (!rows.length) throw new Error(t('org.msgNeedCheck'))
     const result = await api('execute_plan', JSON.parse(JSON.stringify(rows)))
     const ok = result.results.filter((r) => r.ok).length
     const fail = result.results.length - ok
@@ -206,14 +219,12 @@ defineExpose({ scan, loadTemplates })
 
 <template>
   <div class="fb-org-stack">
-    <div class="fb-org-row">
-      <n-input v-model:value="rootPath" :placeholder="t('org.pickPh')" style="flex:1;max-width:520px;min-width:220px" readonly>
-        <template #suffix>
-          <n-button size="tiny" :disabled="aiRunning || scanning || executing" @click="pickFolder">{{ t('org.browse') }}</n-button>
-        </template>
-      </n-input>
-      <n-button type="primary" :loading="scanning" :disabled="aiRunning" @click="scan">{{ t('org.scan') }}</n-button>
-      <n-button v-if="scanInfo && ambiguousFiles.length > 0" :loading="aiRunning" :disabled="executing" type="warning" ghost @click="runAiClassify">
+    <div v-if="!planData" class="fb-org-row" :class="{ 'fb-org-start': !scanInfo }">
+      <n-text v-if="!scanInfo" depth="2">{{ t('org.safeStart') }}</n-text>
+      <n-button :type="scanInfo ? 'default' : 'primary'" :loading="scanning" :disabled="aiRunning || executing" @click="pickFolder">{{ t('org.choose') }}</n-button>
+      <n-text v-if="scanInfo" class="fb-org-path" :title="rootPath">{{ rootPath }}</n-text>
+      <n-button v-if="scanInfo" :disabled="aiRunning || executing" @click="scan">{{ t('org.rescan') }}</n-button>
+      <n-button v-if="scanInfo && ambiguousFiles.length > 0" :loading="aiRunning" :disabled="executing" @click="runAiClassify">
         {{ t('org.aiClassify', { n: ambiguousFiles.length }) }}
       </n-button>
     </div>
@@ -222,9 +233,8 @@ defineExpose({ scan, loadTemplates })
       <span class="mono">{{ t('org.aiProgress', { i: aiProgress.i, n: aiProgress.n, name: aiProgress.name }) }}</span>
     </n-progress>
 
-    <n-empty v-if="!scanInfo && !scanning" :description="t('org.pickPh')" style="padding:56px 0" />
 
-    <template v-if="scanInfo">
+    <template v-if="scanInfo && !planData">
       <div class="fb-org-row">
         <n-text>{{ t('org.filesN', { n: scanInfo.files.length }) }}</n-text>
         <n-tag v-if="scanInfo.ambiguous" size="small" type="warning" :bordered="false">
@@ -242,16 +252,23 @@ defineExpose({ scan, loadTemplates })
             <n-button size="tiny" @click="pickTargetFolder">{{ t('org.browse') }}</n-button>
           </template>
         </n-input>
+        <n-button type="primary" :disabled="aiRunning || !targetRoot.trim() || !previewFiles.length" :loading="executing" @click="buildPlan">{{ t('org.buildPlan') }}</n-button>
+      </div>
+      <details>
+        <summary>{{ t('org.templates') }}</summary>
         <n-select v-if="templates.length"
           :options="templates.map(tp => ({ label: t('org.tplPrefix') + tp.name, value: tp.id }))"
           :placeholder="t('org.tplPh')" size="small" style="width:170px"
           @update:value="(id) => applyTemplate(templates.find(tp => tp.id === id))" />
         <n-button size="small" @click="showSaveTpl = true">{{ t('org.saveTpl') }}</n-button>
-        <n-button type="primary" :disabled="aiRunning" :loading="executing" @click="buildPlan">{{ t('org.buildPlan') }}</n-button>
-      </div>
+      </details>
     </template>
 
     <template v-if="planData">
+      <div class="fb-org-row">
+        <n-button :disabled="executing" @click="invalidatePlan">← {{ t('org.editPlan') }}</n-button>
+        <n-text>{{ t('org.reviewHint') }}</n-text>
+      </div>
       <n-alert v-if="Object.keys(planData.summary).length" type="success" :bordered="false">
         <n-space>
           <span v-for="(v, cat) in planData.summary" :key="cat">
@@ -259,10 +276,11 @@ defineExpose({ scan, loadTemplates })
           </span>
         </n-space>
       </n-alert>
+      <n-text class="mono" style="overflow-wrap:anywhere">{{ t('org.toDir') }} {{ targetRoot }}</n-text>
       <n-data-table v-model:checked-row-keys="checkedKeys" :columns="planColumns" :data="planRows"
         :max-height="360" size="small" :row-key="(r) => r.src" virtual-scroll />
       <div class="fb-org-row">
-        <n-button type="error" :loading="executing" :disabled="checkedKeys.length === 0" @click="execute">
+        <n-button type="primary" :loading="executing" :disabled="checkedKeys.length === 0" @click="execute">
           {{ t('org.confirmRun', { n: checkedKeys.length }) }}
         </n-button>
         <n-text depth="3">{{ t('org.undoHint') }}</n-text>

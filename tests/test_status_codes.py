@@ -38,7 +38,7 @@ def read(*parts):
         return f.read()
 
 
-ZH = read("frontend", "src", "locales", "zh-CN.js")
+RU = read("frontend", "src", "locales", "ru.js")
 EN = read("frontend", "src", "locales", "en.js")
 
 
@@ -147,25 +147,25 @@ def test_locale_keys():
     llm_codes = codes_in(read("backend", "llm.py"))
     check("llm.py 抓到 code", len(llm_codes) >= 8, llm_codes)
     for c in sorted(llm_codes):
-        check(f"zh 有 status.{c}", re.search(rf"\b{c}:\s*'", ZH) is not None)
+        check(f"ru 有 status.{c}", re.search(rf"\b{c}:\s*'", RU) is not None)
         check(f"en 有 status.{c}", re.search(rf"\b{c}:\s*'", EN) is not None)
 
     rec_codes = reason_codes_in(read("backend", "model_rec.py"))
     for c in sorted(rec_codes):
-        check(f"zh 有 settings.{c}", re.search(rf"\b{c}:\s*'", ZH) is not None)
+        check(f"ru 有 settings.{c}", re.search(rf"\b{c}:\s*'", RU) is not None)
         check(f"en 有 settings.{c}", re.search(rf"\b{c}:\s*'", EN) is not None)
 
     for tier in [t["id"] for t in model_rec.LOCAL_GPU_TIERS + model_rec.LOCAL_CPU_TIERS]:
-        check(f"zh 有 tier.{tier}", re.search(rf"\b{tier}:\s*'", ZH) is not None)
+        check(f"ru 有 tier.{tier}", re.search(rf"\b{tier}:\s*'", RU) is not None)
         check(f"en 有 tier.{tier}", re.search(rf"\b{tier}:\s*'", EN) is not None)
 
     # 分类 / 子分类：中文原值 → 英文键，两边都要有
     for key in ("doc", "image", "video", "audio", "archive",
                 "installer", "code", "data", "font", "other"):
-        check(f"zh 有 cat.{key}", re.search(rf"\b{key}:\s*'", ZH) is not None)
+        check(f"ru 有 cat.{key}", re.search(rf"\b{key}:\s*'", RU) is not None)
         check(f"en 有 cat.{key}", re.search(rf"\b{key}:\s*'", EN) is not None)
     for key in ("shortcut", "map", "text", "log", "ebook", "note", "config"):
-        check(f"zh 有 sub.{key}", re.search(rf"\b{key}:\s*'", ZH) is not None)
+        check(f"ru 有 sub.{key}", re.search(rf"\b{key}:\s*'", RU) is not None)
         check(f"en 有 sub.{key}", re.search(rf"\b{key}:\s*'", EN) is not None)
 
 
