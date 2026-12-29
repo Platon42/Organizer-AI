@@ -43,7 +43,7 @@ offs.push(on('ai_classify_done', (p) => {
   if (scanInfo.value) {
     const updated = new Map(p.files.map(f => [f.path, f]))
     scanInfo.value.files = scanInfo.value.files.map(f => updated.get(f.path) || f)
-    planData.value = null
+    invalidatePlan()
   }
   aiRunning.value = false
   aiProgress.value = null
@@ -124,7 +124,8 @@ function invalidatePlan() {
   planData.value = null
   checkedKeys.value = []
 }
-watch([locale, rootPath, targetRoot, overrides, scanInfo], invalidatePlan, { deep: true, flush: 'sync' })
+watch([locale, rootPath, targetRoot, scanInfo], invalidatePlan, { flush: 'sync' })
+watch(overrides, invalidatePlan, { deep: true, flush: 'sync' })
 
 async function buildPlan() {
   const request = revision
@@ -196,6 +197,7 @@ async function loadTemplates() {
 
 function applyTemplate(tp) {
   if (!tp) return
+  invalidatePlan()
   targetRoot.value = tp.target_root
   if (tp.images_by_year != null) {
     api('set_images_by_year', !!tp.images_by_year).catch(() => {})

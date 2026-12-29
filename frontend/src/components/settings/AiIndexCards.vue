@@ -128,7 +128,7 @@ onMounted(() => {
             :loading="!!switchBusy['scope:' + d.path]"
             :disabled="aiScopeBusy || !!switchBusy['scope:' + d.path]"
             @click.stop @update:value="(v) => toggleAiScopeDir(d.path, v)" />
-          <span class="set-scope-label">{{ d.label }}</span>
+          <span class="set-scope-label">{{ d.is_core && ['Desktop', 'Documents', 'Downloads', 'Pictures'].includes(d.label) ? t('settings.roots.' + d.label) : d.label }}</span>
           <n-tag v-if="d.is_core" size="tiny" round type="success" :bordered="false">{{ t('settings.aiScopeCore') }}</n-tag>
           <n-text depth="3" style="font-size:11.5px">{{ d.doc_count }} / {{ d.img_count }}</n-text>
         </div>

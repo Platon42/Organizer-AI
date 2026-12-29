@@ -42,6 +42,15 @@ class FolderNames(unittest.TestCase):
         self.assertEqual(Path(self.plan('txt', category_map=override, literal_paths=True)['dst']),
                          self.root / '文档/Custom/report.txt')
 
+    def test_weekly_report(self):
+        from backend.core.report import export_html
+        for lang, name in [('ru', 'Документы'), ('en', 'Documents')]:
+            with patch.object(language.db, 'get_setting', return_value=lang):
+                page = export_html({'new_sample': [{'name': '<sample>', 'category': '文档'}]})
+                self.assertIn(name, page)
+                self.assertIn('&lt;sample&gt;', page)
+                self.assertNotRegex(page, r'[一-鿿]')
+
     def test_equal_size_is_not_identity(self):
         dst = self.root / 'Documents/Text/report.txt'
         dst.parent.mkdir(parents=True)

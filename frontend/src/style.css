@@ -2849,7 +2849,7 @@ html, body {
 }
 .fb-locale button:hover { background: #8882; }
 .fb-locale button[aria-pressed=true] {
-  background: var(--fb-primary, #248266);
+  background: var(--fb-accent, #248266);
   color: var(--fb-card-bg, white);
 }
 .fb-org-row.fb-org-start {
@@ -2859,12 +2859,18 @@ html, body {
   gap: 20px;
   padding: clamp(32px, 8vh, 85px) 24px;
   text-align: center;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--fb-primary, #248266) 8%, transparent), transparent);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--fb-accent, #248266) 8%, transparent), transparent);
   border: 1px dashed var(--fb-border, #8886);
   border-radius: 16px;
 }
 .fb-org-path { flex: 1 1 180px; overflow-wrap: anywhere; }
 .fb-org-stack summary { cursor: pointer; margin-bottom: 8px; }
 .fb-org-stack details { font-size: 13px; }
-.fb-org-steps, .fb-org-main-head { flex-wrap: wrap; }
-.fb-org-nav-item { line-height: 1.4; }
+.fb-org-steps { flex-wrap: wrap; }
+.fb-org-sec-item { line-height: 1.4; }
+@media (max-width: 1000px) {
+  .fb-org-shell { flex-direction: column; }
+  .fb-org-nav { width: auto; flex-direction: row; gap: 4px; padding: 6px; overflow-x: auto; }
+  .fb-org-sec-item { width: auto; flex: none; }
+  .fb-org-sec-sub { display: none; }
+}

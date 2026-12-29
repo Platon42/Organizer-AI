@@ -901,6 +901,12 @@ export default {
     safeStart: 'Choose a folder to see a preview. Nothing moves until you confirm.',
   },
   settings: {
+    roots: {
+      Desktop: 'Desktop',
+      Documents: 'Documents',
+      Downloads: 'Downloads',
+      Pictures: 'Pictures',
+    },
     ollamaTitle: 'Local model server (Ollama)',
     ollamaMissing: 'Ollama is not running. Install and start it for local models (free, data stays on this machine) — or switch to "Cloud API" and paste a key; both work.',
     ollamaDownHasApi: 'Ollama is not running, but a cloud API is already configured ({m}) — switch over and keep working.',
@@ -927,7 +933,7 @@ export default {
     modelsDirMismatch: 'Ollama is running but reports no models at all — these folders on this machine do hold models, so this server was most likely started without the models folder.',
     modelsFound: '{n} models',
     useThisDir: 'Use this folder',
-    modelsDirHint: 'Models land on C: by default, and many people move them to another drive to save space. Set a folder here and FileButler passes it to the Ollama server it starts, so later downloads go to the same place; leave it empty to follow Ollama\'s default. An Ollama you started yourself is not controlled here — set OLLAMA_MODELS in its own environment.',
+    modelsDirHint: 'Models land on C: by default, and many people move them to another drive to save space. Set a folder here and Organizer AI passes it to the Ollama server it starts, so later downloads go to the same place; leave it empty to follow Ollama\'s default. An Ollama you started yourself is not controlled here — set OLLAMA_MODELS in its own environment.',
     keepAlive: 'Keep loaded',
     preload: 'Preload at start',
     contextWin: 'Context window',

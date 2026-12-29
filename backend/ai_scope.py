@@ -267,10 +267,8 @@ def scope_overview():
         candidates.append({"path": ap, "label": label, "is_core": is_core,
                            "enabled": key in active_keys})
 
-    _CN_LABELS = {"Desktop": "桌面", "Documents": "文档",
-                  "Downloads": "下载", "Pictures": "图片"}
     for p, lbl in default_core_dirs():
-        _add(p, _CN_LABELS.get(lbl, lbl), is_core=True)
+        _add(p, lbl, is_core=True)
     for d in active_dirs:
         _add(d, os.path.basename(d) or d, is_core=False)
     for r in fileindex.list_roots(only_enabled=True):

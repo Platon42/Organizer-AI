@@ -49,7 +49,9 @@ const rpc = (op, opts) => api('smart_organize', op, JSON.parse(JSON.stringify(op
 const request = (op, extra = {}) => rpc(op, { ...config, key: key.value, remote: remote.value,
   lang: locale.value, root: source.value, guidance: guidance.value, ...extra })
 function clearPlan() { plan.value = null; checked.value = [] }
+let revision = 0
 function reset() {
+  revision++
   clearPlan()
   rows.value = []
   paused.value = false
@@ -124,19 +126,22 @@ async function suggest() {
   const n = Math.min(24, paths.value.length)
   const sample = Array.from({ length: n }, (_, i) =>
     paths.value[Math.round(i * (paths.value.length - 1) / Math.max(1, n - 1))])
+  const requestRevision = revision
   const result = await request('suggest', { paths: sample, model: config.planner || config.model })
+  if (revision !== requestRevision) return
   outline.value = result.folders.join('\n')
 }
 async function classify() {
   clearPlan()
   if (complete.value) reset()
   paused.value = false
+  const requestRevision = revision
   active.value = config.model
   const size = config.batch || defaults.batch
   const parallel = config.parallel || 1
   const started = Date.now()
   const prior = usage.elapsed
-  const timer = setInterval(() => { usage.elapsed = prior + (Date.now() - started) / 1000 }, 500)
+  const timer = setInterval(() => { if (requestRevision === revision) usage.elapsed = prior + (Date.now() - started) / 1000 }, 500)
   try {
     while (!paused.value && !complete.value) {
       const first = rows.value.length
@@ -147,6 +152,7 @@ async function classify() {
         batches.push(request('classify', { paths: group.slice(i, i + size), folders: folders.value }))
       }
       const results = await Promise.allSettled(batches)
+      if (requestRevision !== revision) return
       for (const item of results) {
         if (item.status === 'rejected') throw item.reason
         const batch = item.value
@@ -157,20 +163,23 @@ async function classify() {
   } finally {
     clearInterval(timer)
     current.value = ''
-    usage.elapsed = prior + (Date.now() - started) / 1000
+    if (requestRevision === revision) usage.elapsed = prior + (Date.now() - started) / 1000
   }
 }
 function params() { return { root: source.value, target: target.value } }
 async function preview() {
   clearPlan()
-  plan.value = await rpc('preview', { ...params(), rows: selected.value })
+  const requestRevision = revision
+  const result = await rpc('preview', { ...params(), rows: selected.value })
+  if (requestRevision === revision) plan.value = result
 }
 async function execute() {
   const keep = new Set(checked.value)
   const moves = plan.value.plan.filter(r => r.action === 'move' && keep.has(r.src))
   if (!moves.length) return
+  const requestRevision = revision
   const check = await rpc('verify', { ...params(), rows: moves })
-  if (!check.ok) throw new Error(tr('stale'))
+  if (!check.ok || requestRevision !== revision) throw new Error(tr('stale'))
   const result = await api('execute_plan', JSON.parse(JSON.stringify(moves)))
   const ok = result.results.filter(r => r.ok).length
   const fail = moves.length - ok
@@ -266,7 +275,7 @@ const planColumns = computed(() => [
       </template>
     </div>
     <n-alert v-if="error" type="error">{{ error }}</n-alert>
-    <template v-if="(rows.length && !busy) || plan">
+    <template v-if="rows.length && !busy && !plan">
       <n-text>{{ tr('ready', { n: selected.length, skipped: rows.length - selected.length }) }}</n-text>
       <n-data-table :columns="columns" :data="rows" :row-key="r => r.path" virtual-scroll :max-height="280" size="small" />
       <div class="line">
@@ -276,7 +285,10 @@ const planColumns = computed(() => [
       </div>
     </template>
     <template v-if="plan">
-      <n-text>{{ t('org.reviewHint') }}</n-text>
+      <div class="line">
+        <n-button :disabled="busy" @click="clearPlan">← {{ t('org.editPlan') }}</n-button>
+        <n-text>{{ t('org.reviewHint') }}</n-text>
+      </div>
       <n-data-table v-model:checked-row-keys="checked" :columns="planColumns" :data="plan.plan" :row-key="r => r.src" virtual-scroll :max-height="320" size="small" />
       <div class="line">
         <n-button type="primary" :disabled="busy || !checked.length" :loading="phase === 'execute'" @click="run('execute', execute)">{{ t('org.confirmRun', {n:checked.length}) }}</n-button>

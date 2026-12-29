@@ -48,7 +48,11 @@ jobs:
       - name: Build Windows desktop and Python worker
         run: |
           rustup default stable
-          python scripts/build_v2_portable.py
+          npm run build --prefix frontend
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/smoke_organizer_ui.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python scripts/build_v2_portable.py --skip-frontend
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Copy-Item LICENSE,ORGANIZER-RU.md,Start-Organizer.cmd -Destination dist/FileButler-v2/
       - uses: actions/upload-artifact@v4

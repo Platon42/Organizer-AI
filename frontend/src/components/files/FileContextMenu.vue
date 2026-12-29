@@ -38,7 +38,7 @@ const menuOptions = computed(() => {
   const row = menuRow.value
   if (!row) return []
   const many = props.checkedRows.includes(row.path) && props.checkedRows.length > 1
-  const n = `（${props.checkedRows.length}）`
+  const n = `(${props.checkedRows.length})`
   const tools = []
   if (isImg(row)) {
     const off = ocrSt.value && !ocrSt.value.available
@@ -47,7 +47,7 @@ const menuOptions = computed(() => {
           label: t('files.menu.ocrOff'),
           key: 'ocr',
           disabled: true,
-          title: `${ocrSt.value.reason}${ocrSt.value.hint ? '。' + ocrSt.value.hint : ''}`,
+          title: t('settings.ocrFail'),
         }
       : { label: t('files.menu.ocr'), key: 'ocr' })
   }

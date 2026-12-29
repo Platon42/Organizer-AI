@@ -119,28 +119,44 @@ def export_html(report_data=None, week_start=None):
             return None
         week_start = r["week_start"]
         report_data = r["data"]
+    from backend.core.language import label, language
+    lang = language()
+
+    def tr(en, ru):
+        return ru if lang == "ru" else en
+
+    def category(key):
+        return html.escape(label(str(key or ""), lang))
+
+    def files_table(title, rows):
+        if not rows:
+            return ""
+        columns = [tr("File", "Файл"), tr("Category", "Категория"), tr("Size", "Размер")]
+        header = "".join(f"<th>{c}</th>" for c in columns)
+        return f"<h2>{title}</h2><table><tr>{header}</tr>{rows}</table>"
+
     d = report_data
     ws_esc = html.escape(str(week_start or ""))
     cat_rows = ""
     for cat, v in (d.get("by_category") or {}).items():
-        cat_rows += f'<tr><td>{html.escape(str(cat or ""))}</td><td>+{int(v.get("n", 0))}</td><td>{_fmt_size(v.get("size", 0))}</td></tr>\n'
+        cat_rows += f'<tr><td>{category(cat)}</td><td>+{int(v.get("n", 0))}</td><td>{_fmt_size(v.get("size", 0))}</td></tr>\n'
 
     sample_rows = ""
     for f in (d.get("new_sample") or [])[:10]:
         fn = html.escape(str(f.get("name", "")))
-        fc = html.escape(str(f.get("category", "")))
+        fc = category(f.get("category"))
         sample_rows += f'<tr><td>{fn}</td><td>{fc}</td><td>{_fmt_size(f.get("size", 0))}</td></tr>\n'
 
     big_rows = ""
     for f in (d.get("big_files") or [])[:5]:
         fn = html.escape(str(f.get("name", "")))
-        fc = html.escape(str(f.get("category", "")))
+        fc = category(f.get("category"))
         big_rows += f'<tr><td>{fn}</td><td>{fc}</td><td>{_fmt_size(f.get("size", 0))}</td></tr>\n'
 
     return f"""<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>FileButler 周报 · {ws_esc}</title>
+<html lang="{lang}"><head><meta charset="utf-8"><title>Organizer AI · {tr("Weekly report", "Отчёт за неделю")} · {ws_esc}</title>
 <style>
-body {{ font-family: -apple-system, "Microsoft YaHei", sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; color: #333; background: #fafafa; }}
+body {{ font-family: -apple-system, "Segoe UI", sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; color: #333; background: #fafafa; }}
 h1 {{ color: #18a058; border-bottom: 2px solid #18a058; padding-bottom: 8px; }}
 h2 {{ color: #555; margin-top: 28px; }}
 table {{ border-collapse: collapse; width: 100%; margin: 8px 0 16px; }}
@@ -151,23 +167,23 @@ th {{ background: #f5f5f5; }}
 .stat span {{ font-size: 0.85em; opacity: 0.9; }}
 .footer {{ margin-top: 30px; color: #999; font-size: 12px; }}
 </style></head><body>
-<h1>📂 FileButler 周报</h1>
-<p style="color:#666">周起始：{ws_esc} · 由 FileButler 自动生成</p>
+<h1>📂 Organizer AI · {tr("Weekly report", "Отчёт за неделю")}</h1>
+<p style="color:#666">{tr("Week starting", "Начало недели")} · {ws_esc}</p>
 
 <div style="margin:16px 0">
-<div class="stat"><b>{d.get("new_count", 0)}</b><span>本周新增</span></div>
-<div class="stat"><b>{_fmt_size(d.get("new_size", 0))}</b><span>新增体积</span></div>
-<div class="stat"><b>{d.get("total_files", 0)}</b><span>编目总数</span></div>
-<div class="stat"><b>{_fmt_size(d.get("total_size", 0))}</b><span>总体积</span></div>
+<div class="stat"><b>{d.get("new_count", 0)}</b><span>{tr("New files", "Новые файлы")}</span></div>
+<div class="stat"><b>{_fmt_size(d.get("new_size", 0))}</b><span>{tr("Added size", "Добавлено")}</span></div>
+<div class="stat"><b>{d.get("total_files", 0)}</b><span>{tr("Files indexed", "В индексе")}</span></div>
+<div class="stat"><b>{_fmt_size(d.get("total_size", 0))}</b><span>{tr("Total size", "Общий размер")}</span></div>
 </div>
 
-<h2>类别分布</h2>
-<table><tr><th>类别</th><th>新增数</th><th>新增体积</th></tr>
+<h2>{tr("Categories", "Категории")}</h2>
+<table><tr><th>{tr("Category", "Категория")}</th><th>{tr("Added", "Добавлено файлов")}</th><th>{tr("Added size", "Добавлено")}</th></tr>
 {cat_rows}</table>
 
-{"<h2>本周新增文件</h2><table><tr><th>文件名</th><th>类别</th><th>大小</th></tr>" + sample_rows + "</table>" if sample_rows else ""}
+{files_table(tr("New files", "Новые файлы"), sample_rows)}
 
-{"<h2>体积排行 TOP</h2><table><tr><th>文件名</th><th>类别</th><th>大小</th></tr>" + big_rows + "</table>" if big_rows else ""}
+{files_table(tr("Largest files", "Самые большие файлы"), big_rows)}
 
-<p class="footer">FileButler · 本地智能文件管家 · 所有数据仅存本机</p>
+<p class="footer">Organizer AI</p>
 </body></html>"""

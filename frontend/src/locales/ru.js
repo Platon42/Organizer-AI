@@ -901,6 +901,12 @@ export default {
     safeStart: 'Выберите папку для просмотра. До подтверждения файлы останутся на месте.',
   },
   settings: {
+    roots: {
+      Desktop: 'Рабочий стол',
+      Documents: 'Документы',
+      Downloads: 'Загрузки',
+      Pictures: 'Изображения',
+    },
     ollamaTitle: 'Локальный сервер Ollama',
     ollamaMissing: 'Запустите Ollama для работы на компьютере или подключите облачный API.',
     ollamaDownHasApi: 'Ollama недоступна. Можно переключиться на настроенный API ({m}).',
