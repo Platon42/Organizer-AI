@@ -1778,7 +1778,7 @@ class Api:
         return {"name": APP_NAME, "version": __version__}
 
     # 默认更新源：本仓库的 GitHub Releases 最新版（设置项可覆盖成自建镜像）
-    DEFAULT_UPDATE_URL = "https://api.github.com/repos/7SteveJohn/FileButler/releases/latest"
+    DEFAULT_UPDATE_URL = "https://api.github.com/repos/Platon42/Organizer-AI/releases/latest"
     # 国内下载源加速前缀（仅用于 github.com 安装包资产，所有下载均强制校验 SHA-256）
     DEFAULT_UPDATE_MIRRORS = (
         "https://ghfast.top/",
@@ -1960,7 +1960,12 @@ class Api:
             info = self._parse_release(data, __version__)
             return {"ok": True, "current": __version__, "source": url, **info}
         except Exception as e:
-            return {"ok": False, "error": f"检查失败：{e}", "current": __version__}
+            if getattr(e, "code", None) == 404 and url == self.DEFAULT_UPDATE_URL:
+                return {"ok": False, "current": __version__, "error": choose(
+                    "No published release found. Get the portable build from GitHub Actions.",
+                    "Опубликованного релиза пока нет. Портативная сборка доступна в GitHub Actions.")}
+            return {"ok": False, "error": choose("Update check failed — ", "Ошибка проверки обновлений — ") + str(e),
+                    "current": __version__}
 
     # ---------- 自动更新（下载 + 静默安装） ----------
 

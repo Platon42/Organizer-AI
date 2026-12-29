@@ -1,6 +1,6 @@
 <p align="right"><a href="ORGANIZER-RU.md">Русский · Organizer AI</a> · <b>English</b></p>
 
-**Organizer AI** is a fork of FileButler. See the [Windows quick start](ORGANIZER-RU.md) for smart organization, model profiles and an isolated launch. The original FileButler downloads below do not include these additions.
+**Organizer AI** is a fork of FileButler. [Windows x64 builds](https://github.com/Platon42/Organizer-AI/actions?query=branch%3Afeature%2Fsmart-organization) are available as artifacts in GitHub Actions. See the [Windows quick start](ORGANIZER-RU.md) for smart organization, model profiles and an isolated launch. The original FileButler downloads below do not include these additions.
 
 <div align="center">
   <img src="icon/picture.png" width="130" alt="FileButler">
@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/LLM-Ollama%20%2F%20OpenAI%20compatible-4f8cff" alt="llm backends">
   </p>
   <p>
-    <a href="https://github.com/7SteveJohn/FileButler/releases/latest"><b>↓ Download</b></a>
+    <a href="https://github.com/7SteveJohn/FileButler/releases/latest"><b>↓ Original FileButler</b></a>
     &nbsp;·&nbsp; <a href="#what-it-does">Features</a>
     &nbsp;·&nbsp; <a href="#faq">FAQ</a>
     &nbsp;·&nbsp; <a href="#architecture">Architecture</a>

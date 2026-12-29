@@ -220,7 +220,7 @@ def main():
             {"path": img_p, "name": "pic.png", "ext": "png", "size": 100, "category": "图片"},
         ], tgt)
         check("Planner 默认读取设置中的 images_by_year=0",
-              os.path.dirname(plan_img[0]["dst"]) == os.path.join(tgt, "图片"),
+              os.path.dirname(plan_img[0]["dst"]) == os.path.join(tgt, "Images"),
               plan_img[0]["dst"])
         db.set_setting("images_by_year", "1")
 

@@ -11,8 +11,10 @@ SCRIPT = r"""
 <script>
 const input = { name:'report.txt', path:'C:/Demo/report.txt', ext:'txt', size:2, category:'文档', rule_hit:true }
 const langs = [], calls = []
-window.pywebview = {api: new Proxy({}, {get: (_, name) => async (...args) => {
+window.__TAURI_INTERNALS__ = {invoke: async (_, {method:name, args}) => {
   calls.push(name)
+  if (name === 'v2_migration_status') return {active:false,done:true}
+  if (name === 'app_version') return {version:'test'}
   if (name === 'get_ui_state') return {state:{lang:'ru',last_view:'organizer',onboarded:'1'}}
   if (name === 'pick_folder') return 'C:/Demo'
   if (name === 'scan_folder') return {files:[input], ambiguous:0}
@@ -25,11 +27,11 @@ window.pywebview = {api: new Proxy({}, {get: (_, name) => async (...args) => {
     return {summary:{},plan:[{action:'move',src:input.path,category:input.category,dst:'C:/Demo/'+dir+'/report.txt'}]}
   }
   return {}
-}})}
+}}
 window.addEventListener('load', async () => {
   const wait = () => new Promise(resolve => setTimeout(resolve,200))
   const button = label => Array.from(document.querySelectorAll('button'))
-    .find(el => el.offsetWidth && el.innerText.trim() === label)
+    .find(el => el.offsetWidth && el.textContent.trim() === label)
   function check(condition, label) { if (!condition) throw new Error(label) }
   async function click(label) {
     const el = button(label)

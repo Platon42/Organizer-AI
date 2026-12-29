@@ -116,7 +116,7 @@ onMounted(loadAbout)
         </n-button>
         <n-button v-else size="tiny" secondary loading>{{ t('settings.checking') }}</n-button>
       </n-space>
-      <n-alert v-if="updateInfo" :type="updateInfo.outdated ? 'warning' : 'success'" :bordered="false">
+      <n-alert v-if="updateInfo" :type="!updateInfo.latest ? 'info' : updateInfo.outdated ? 'warning' : 'success'" :bordered="false">
         <template #header>
           {{ updateInfo.outdated ? t('settings.updNew', { latest: updateInfo.latest, cur: updateInfo.current })
              : updateInfo.latest ? t('settings.updLatest', { cur: updateInfo.current }) : updateInfo.error }}
