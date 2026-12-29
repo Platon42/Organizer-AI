@@ -4,7 +4,7 @@ import {
   NConfigProvider, NMessageProvider, NLayout, NLayoutSider, NLayoutContent,
   NMenu, NText, NButton, NIcon, NDropdown, NModal, NSpace, NAlert, NProgress,
   NRadioGroup, NRadioButton, NCheckbox,
-  zhCN, dateZhCN, enUS, dateEnUS, darkTheme,
+  zhCN, dateZhCN, enUS, dateEnUS, ruRU, dateRuRU, darkTheme,
 } from 'naive-ui'
 import { useI18n } from 'vue-i18n'
 import { HomeOutline, FolderOpenOutline, BookOutline, SettingsOutline, ImagesOutline } from '@vicons/ionicons5'
@@ -24,8 +24,8 @@ const collapsed = ref(false)
 
 // 界面语言：naive-ui 自带组件（日期、空状态等）跟着一起切
 const { t, locale } = useI18n()
-const naiveLocale = computed(() => (locale.value === 'en' ? enUS : zhCN))
-const naiveDateLocale = computed(() => (locale.value === 'en' ? dateEnUS : dateZhCN))
+const naiveLocale = computed(() => ({ en: enUS, ru: ruRU, 'zh-CN': zhCN })[locale.value])
+const naiveDateLocale = computed(() => ({ en: dateEnUS, ru: dateRuRU, 'zh-CN': dateZhCN })[locale.value])
 
 // 侧栏版本号：从后端读取（不再硬编码，避免发版忘改）
 import { api, on, migrationStatus } from './lib/bridge'

@@ -484,17 +484,17 @@ mod tests {
     }
 
     #[test]
-    fn embedded_rpc_registry_matches_228_methods_and_owner_counts() {
+    fn embedded_rpc_registry_matches_method_and_owner_counts() {
         let reg = RpcRegistry::embedded();
-        assert_eq!(reg.total_methods(), 230);
+        assert_eq!(reg.total_methods(), 231);
         assert_eq!(reg.count_by_owner(MethodOwner::HostInternal), 7);
         assert_eq!(reg.count_by_owner(MethodOwner::Rust), 119);
         assert_eq!(reg.count_by_owner(MethodOwner::Hybrid), 3);
-        assert_eq!(reg.count_by_owner(MethodOwner::Sidecar), 101);
+        assert_eq!(reg.count_by_owner(MethodOwner::Sidecar), 102);
         assert_eq!(reg.summary.host_internal, 7);
         assert_eq!(reg.summary.rust, 119);
         assert_eq!(reg.summary.hybrid, 3);
-        assert_eq!(reg.summary.sidecar, 101);
+        assert_eq!(reg.summary.sidecar, 102);
 
         // 本模块托管的所有方法必须均在契约表中且归属 rust
         for &m in LOCAL_SHELL_METHODS {

@@ -5,6 +5,7 @@ import { api } from '../lib/bridge'
 import { useI18n } from 'vue-i18n'
 import { isImgExt } from '../components/organizer/format'
 import PlanTab from '../components/organizer/PlanTab.vue'
+import SmartTab from '../components/organizer/SmartTab.vue'
 import DedupeTab from '../components/organizer/DedupeTab.vue'
 import SimImgTab from '../components/organizer/SimImgTab.vue'
 import CleanupToolsTab from '../components/organizer/CleanupToolsTab.vue'
@@ -29,7 +30,7 @@ const scanInfo = ref(null)
 const counts = ref({ quarantine: 0, history: 0 })
 
 const tab = computed(() => {
-  if (section.value === 'organize') return 'organize'
+  if (section.value === 'organize' || section.value === 'smart') return section.value
   return subTab.value[section.value] || 'organize'
 })
 
@@ -40,6 +41,9 @@ const sections = computed(() => [
     sub: t('org.secOrganizeSub'),
     desc: t('org.secOrganizeDesc'),
     tabs: [],
+  },
+  {
+    key: 'smart', title: t('smart.title'), sub: t('smart.subtitle'), desc: t('smart.desc'), tabs: [],
   },
   {
     key: 'slim',
@@ -202,6 +206,7 @@ onActivated(() => {
         </div>
 
         <div class="fb-org-body">
+          <SmartTab v-show="tab === 'smart'" @executed="onExecuted" />
           <PlanTab v-show="tab === 'organize'" ref="planTabRef"
             @scan-change="(v) => (scanInfo = v)"
             @step-change="(v) => (orgStep = v)"

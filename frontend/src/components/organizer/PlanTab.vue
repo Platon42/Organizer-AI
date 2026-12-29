@@ -40,7 +40,11 @@ const offs = []
 offs.push(on('ai_classify_start', () => { aiRunning.value = true }))
 offs.push(on('ai_classify_progress', (p) => { aiProgress.value = p }))
 offs.push(on('ai_classify_done', (p) => {
-  if (scanInfo.value) scanInfo.value.files = p.files
+  if (scanInfo.value) {
+    const updated = new Map(p.files.map(f => [f.path, f]))
+    scanInfo.value.files = scanInfo.value.files.map(f => updated.get(f.path) || f)
+    planData.value = null
+  }
   aiRunning.value = false
   aiProgress.value = null
   message.success(t('org.aiDone'))
@@ -104,8 +108,14 @@ const scanColumns = computed(() => [
 
 async function runAiClassify() {
   if (ambiguousFiles.value.length === 0) return message.info(t('org.msgNoAmbiguous'))
-  const r = await api('ai_classify', JSON.parse(JSON.stringify(ambiguousFiles.value)))
-  if (r.started) aiRunning.value = true
+  aiRunning.value = true
+  try {
+    const r = await api('ai_classify', JSON.parse(JSON.stringify(ambiguousFiles.value)))
+    if (!r.started) aiRunning.value = false
+  } catch (e) {
+    aiRunning.value = false
+    message.error(String(e))
+  }
 }
 
 async function buildPlan() {
@@ -199,11 +209,11 @@ defineExpose({ scan, loadTemplates })
     <div class="fb-org-row">
       <n-input v-model:value="rootPath" :placeholder="t('org.pickPh')" style="flex:1;max-width:520px;min-width:220px" readonly>
         <template #suffix>
-          <n-button size="tiny" @click="pickFolder">{{ t('org.browse') }}</n-button>
+          <n-button size="tiny" :disabled="aiRunning || scanning || executing" @click="pickFolder">{{ t('org.browse') }}</n-button>
         </template>
       </n-input>
-      <n-button type="primary" :loading="scanning" @click="scan">{{ t('org.scan') }}</n-button>
-      <n-button v-if="scanInfo && ambiguousFiles.length > 0" :loading="aiRunning" type="warning" ghost @click="runAiClassify">
+      <n-button type="primary" :loading="scanning" :disabled="aiRunning" @click="scan">{{ t('org.scan') }}</n-button>
+      <n-button v-if="scanInfo && ambiguousFiles.length > 0" :loading="aiRunning" :disabled="executing" type="warning" ghost @click="runAiClassify">
         {{ t('org.aiClassify', { n: ambiguousFiles.length }) }}
       </n-button>
     </div>
@@ -237,7 +247,7 @@ defineExpose({ scan, loadTemplates })
           :placeholder="t('org.tplPh')" size="small" style="width:170px"
           @update:value="(id) => applyTemplate(templates.find(tp => tp.id === id))" />
         <n-button size="small" @click="showSaveTpl = true">{{ t('org.saveTpl') }}</n-button>
-        <n-button type="primary" :loading="executing" @click="buildPlan">{{ t('org.buildPlan') }}</n-button>
+        <n-button type="primary" :disabled="aiRunning" :loading="executing" @click="buildPlan">{{ t('org.buildPlan') }}</n-button>
       </div>
     </template>
 

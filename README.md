@@ -1,4 +1,6 @@
-<p align="right"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="right"><a href="ORGANIZER-RU.md">Русский · Organizer AI</a> · <b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+
+**Organizer AI** is a fork of FileButler. See the [Windows quick start](ORGANIZER-RU.md) for smart organization, model profiles and an isolated launch. The original FileButler downloads below do not include these additions.
 
 <div align="center">
   <img src="icon/picture.png" width="130" alt="FileButler">

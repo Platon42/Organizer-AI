@@ -68,7 +68,7 @@
     "host_internal": 7,
     "rust": 119,
     "hybrid": 3,
-    "sidecar": 101
+    "sidecar": 102
   },
   "methods": {
     "set_window": {
@@ -352,6 +352,11 @@
         "path"
       ],
       "starts_sidecar": false
+    },
+    "smart_organize": {
+      "owner": "sidecar",
+      "args": ["operation", "options"],
+      "starts_sidecar": true
     },
     "ai_classify": {
       "owner": "sidecar",

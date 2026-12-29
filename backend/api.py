@@ -1377,6 +1377,10 @@ class Api:
         return {"root": path, "files": files,
                 "ambiguous": sum(1 for f in files if not f["rule_hit"])}
 
+    def smart_organize(self, operation, options):
+        from backend.core.smart import dispatch
+        return dispatch(operation, options)
+
     def ai_classify(self, files):
         """对模糊文件做 AI 分类（后台线程执行，进度走事件）。"""
         def worker():

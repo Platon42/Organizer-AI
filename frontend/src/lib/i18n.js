@@ -2,16 +2,20 @@
 import { createI18n } from 'vue-i18n'
 import zhCN from '../locales/zh-CN'
 import en from '../locales/en'
+import ru from '../locales/ru'
+import { smartEn, smartZh, smartRu } from '../locales/smart'
 import { api } from './bridge'
 
 export const LANGS = [
   { key: 'zh-CN', label: '简体中文' },
   { key: 'en', label: 'English' },
+  { key: 'ru', label: 'Русский' },
 ]
 
 function initial() {
   const saved = localStorage.getItem('fb.lang')
-  if (saved === 'zh-CN' || saved === 'en') return saved
+  if (LANGS.some(l => l.key === saved)) return saved
+  if (/^ru/i.test(navigator.language)) return 'ru'
   return String(navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-CN' : 'en'
 }
 
@@ -20,7 +24,7 @@ export const i18n = createI18n({
   globalInjection: true,
   locale: initial(),
   fallbackLocale: 'zh-CN',
-  messages: { 'zh-CN': zhCN, en },
+  messages: { 'zh-CN': { ...zhCN, smart: smartZh }, en: { ...en, smart: smartEn }, ru: { ...ru, smart: smartRu } },
 })
 
 export function currentLocale() {
@@ -61,7 +65,7 @@ export function statusText(s, fallback = '') {
 }
 
 export function setLocale(key, persist = true) {
-  if (key !== 'zh-CN' && key !== 'en') return
+  if (!LANGS.some(l => l.key === key)) return
   i18n.global.locale.value = key
   localStorage.setItem('fb.lang', key)
   document.documentElement.setAttribute('lang', key)

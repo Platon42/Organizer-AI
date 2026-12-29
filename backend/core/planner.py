@@ -38,14 +38,16 @@ def _image_subdir(src, by_year):
     return year
 
 
-def build_plan(files, target_root, category_map=None, by_year_images=None, rules=None):
+def build_plan(files, target_root, category_map=None, by_year_images=None, rules=None, *,
+               skip_equal_size=True):
     """
     files: 扫描结果（含 ai_category 字段的行优先用 AI 结果）
     target_root: 整理目标根目录
     category_map: {path: (category, sub)} 显式覆盖（预览界面改过的）
     返回计划行列表：src, dst, category, sub, action(move/skip), size
     """
-    rules = rules or rules_mod.load_user_rules()
+    if rules is None:
+        rules = rules_mod.load_user_rules()
     if by_year_images is None:
         env_v = os.environ.get("FB_IMAGES_BY_YEAR")
         if env_v is not None:
@@ -85,7 +87,7 @@ def build_plan(files, target_root, category_map=None, by_year_images=None, rules
                          "action": "skip", "size": fi["size"]})
             continue
         # 目标已存在且内容是同一个文件 → 跳过（避免重复移动）
-        if os.path.exists(dst) and os.path.getsize(dst) == fi["size"]:
+        if skip_equal_size and os.path.exists(dst) and os.path.getsize(dst) == fi["size"]:
             plan.append({"src": src, "dst": dst, "category": cat, "sub": sub,
                          "action": "skip", "size": fi["size"]})
             continue

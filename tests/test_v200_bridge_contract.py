@@ -223,7 +223,7 @@ def main():
     rpc = json.loads(RPC_CONTRACT.read_text(encoding="utf-8"))
     methods = rpc.get("methods", {})
     summary = rpc.get("summary", {})
-    check("rpc-protocol-v2.json 共 230 个方法", len(methods) == 230, f"got={len(methods)}")
+    check("rpc-protocol-v2.json 共 231 个方法", len(methods) == 231, f"got={len(methods)}")
 
     owner_counts = {}
     for spec in methods.values():

@@ -101,13 +101,15 @@ def ai_classify(files, client=None, progress_cb=None):
     """批量 AI 分类。files 为扫描结果子集，返回 {path: (category, reason)}。
     批量请求失败时自动降级为逐个请求。"""
     client = client or llm.get_chat_client()
-    rules = rules_mod.load_user_rules()
+    model = getattr(client, 'chat_model', None)
+    scope = [getattr(client, 'base', '') or getattr(client, 'host', ''),
+             model() if callable(model) else str(model or '')]
     results = {}
     cache = _load_cache()
 
     pending = []
     for fi in files:
-        cached = cache.get(_cache_key(fi))
+        cached = cache.get(_cache_key(fi, scope))
         if cached:
             results[fi["path"]] = (cached[0], cached[1])
         else:
@@ -153,11 +155,12 @@ def ai_classify(files, client=None, progress_cb=None):
             for f in batch:
                 if f["path"] not in results:
                     results[f["path"]] = _classify_one(client, f)
-        done += len(batch)
+        if ok:
+            done += len(batch)
         if progress_cb:
             progress_cb(min(done, total), total, batch[-1]["name"])
 
-    _save_cache(results, files)
+    _save_cache(results, files, scope)
     return results
 
 
@@ -178,8 +181,10 @@ def _classify_one(client, fi):
         return ("其他", f"AI 分类失败：{e}")
 
 
-def _cache_key(fi):
-    return f"{fi['name']}|{fi['size']}"
+def _cache_key(fi, scope):
+    import hashlib
+    fields = [scope, fi['path'], fi['size'], fi.get('mtime')]
+    return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
 
 
 def _load_cache():
@@ -190,13 +195,13 @@ def _load_cache():
         return {}
 
 
-def _save_cache(new_results, files):
+def _save_cache(new_results, files, scope):
     cache = _load_cache()
     for fi in files:
         r = new_results.get(fi["path"])
         # 失败/空结果不缓存，下次还能重试
         if r and r[1] and not r[1].startswith("AI 分类失败"):
-            cache[_cache_key(fi)] = [r[0], r[1]]
+            cache[_cache_key(fi, scope)] = [r[0], r[1]]
     # 缓存上限，避免无限膨胀
     if len(cache) > 20000:
         cache = dict(list(cache.items())[-10000:])
